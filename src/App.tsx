@@ -23,6 +23,7 @@ import { checkIsPro } from './lib/userAccess';
 import { fetchSiteFeatures } from './lib/siteFeatures';
 import { trackAnalyticsEvent } from './lib/analytics';
 import { BootcampCampaignPopup } from './components/BootcampCampaignPopup';
+import { BootcampBottomBar } from './components/BootcampBottomBar';
 
 const STORAGE_USERS_KEY = 'reposition_db_managed_users';
 const STORAGE_PAYMENTS_KEY = 'reposition_db_payments';
@@ -656,6 +657,12 @@ export default function App() {
         currentTab={currentTab}
         currentTier={currentTier}
         enabled={siteFeatures.bootcamp !== false}
+        onTabChange={handleTabChange}
+      />
+      <BootcampBottomBar
+        currentTab={currentTab}
+        currentTier={currentTier}
+        isAdmin={Boolean(userProfile.isAdmin)}
         onTabChange={handleTabChange}
       />
     </div>

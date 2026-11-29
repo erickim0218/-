@@ -1,42 +1,75 @@
 import React from 'react';
-import { ArrowRight, BookOpen, ClipboardCheck, MessageCircle, Users } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 
-const FLOW = [
-  { label: '강의', icon: BookOpen },
-  { label: '과제 적용', icon: ClipboardCheck },
-  { label: '1:1 컨설팅', icon: Users },
-  { label: '피드백', icon: MessageCircle }
-] as const;
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const FIRST_DAY_OFFSET = 2;
+const DAYS_IN_DECEMBER = 31;
+
+const EVENTS: Record<number, { label: string; tone: 'deadline' | 'class' }> = {
+  4: { label: '모집 마감', tone: 'deadline' },
+  5: { label: '1주차', tone: 'class' },
+  12: { label: '2주차', tone: 'class' },
+  19: { label: '3주차', tone: 'class' }
+};
 
 export const BootcampScheduleCalendar: React.FC = () => {
+  const cells: Array<number | null> = [
+    ...Array.from({ length: FIRST_DAY_OFFSET }, () => null),
+    ...Array.from({ length: DAYS_IN_DECEMBER }, (_, index) => index + 1)
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+
   return (
-    <section id="bootcamp-schedule" className="scroll-mt-28 border-b border-zinc-200 bg-white px-4 py-16 text-zinc-950 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-5xl">
-        <div className="mx-auto max-w-3xl text-center [word-break:keep-all]">
-          <p className="text-sm font-black text-amber-700">프로그램 운영 구조</p>
-          <h2 className="mt-4 text-3xl font-black leading-tight tracking-[-0.045em] sm:text-5xl">
-            강의로 배우고, 과제로 적용하고,<br />1:1로 완성합니다.
-          </h2>
+    <div className="mx-auto mt-9 max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_18px_55px_rgba(24,24,27,0.08)]">
+      <div className="flex flex-col gap-3 border-b border-zinc-200 bg-zinc-950 px-5 py-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD600] text-zinc-950">
+            <CalendarDays className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xs font-black tracking-[0.13em] text-[#FFD600]">2026 REPOSITIONING BOOTCAMP</p>
+            <h3 className="mt-1 text-xl font-black">12월 부트캠프 일정</h3>
+          </div>
         </div>
-
-        <ol className="mt-10 grid gap-3 sm:grid-cols-4">
-          {FLOW.map(({ label, icon: Icon }, index) => (
-            <li key={label} className="relative flex min-h-28 items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 sm:flex-col sm:justify-center sm:text-center">
-              <Icon className="h-6 w-6 text-amber-700" aria-hidden="true" />
-              <div>
-                <p className="text-xs font-black text-zinc-400">0{index + 1}</p>
-                <p className="mt-1 font-black">{label}</p>
-              </div>
-              {index < FLOW.length - 1 && <ArrowRight className="absolute -bottom-5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-90 text-zinc-400 sm:-right-5 sm:bottom-auto sm:left-auto sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2 sm:rotate-0" aria-hidden="true" />}
-            </li>
-          ))}
-        </ol>
-
-        <div className="mx-auto mt-10 max-w-3xl border-t border-zinc-200 pt-7 text-left text-base leading-8 text-zinc-600 sm:text-center">
-          <p>매주 배운 전략을 자신의 경험과 실제 지원 기업에 적용합니다.</p>
-          <p className="mt-2">정해진 답을 받는 과정이 아니라, 스스로 지원 전략을 설계할 수 있도록 만드는 과정입니다.</p>
+        <div className="text-left text-xs font-bold leading-5 text-zinc-300 sm:text-right">
+          <p>12월 4일(금) 모집 마감</p>
+          <p className="text-white">12월 5일(토)–19일(토) 운영</p>
         </div>
       </div>
-    </section>
+
+      <div className="grid grid-cols-7 bg-zinc-100 text-center text-[11px] font-black text-zinc-500 sm:text-xs">
+        {WEEKDAYS.map((weekday, index) => (
+          <div key={weekday} className={`py-2.5 ${index === 0 ? 'text-rose-500' : index === 6 ? 'text-blue-600' : ''}`}>{weekday}</div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-px bg-zinc-200">
+        {cells.map((day, index) => {
+          const event = day ? EVENTS[day] : undefined;
+          const inProgram = Boolean(day && day >= 5 && day <= 19);
+          const weekdayIndex = index % 7;
+          return (
+            <div key={`${day ?? 'empty'}-${index}`} className={`min-h-[68px] min-w-0 p-1.5 sm:min-h-[86px] sm:p-2.5 ${inProgram ? 'bg-amber-50' : 'bg-white'}`}>
+              {day && (
+                <>
+                  <span className={`block text-xs font-bold ${weekdayIndex === 0 ? 'text-rose-500' : weekdayIndex === 6 ? 'text-blue-600' : 'text-zinc-500'}`}>{day}</span>
+                  {event && (
+                    <span className={`mt-1.5 block rounded-md px-1 py-1.5 text-center text-[9px] font-black leading-tight sm:text-[11px] ${event.tone === 'deadline' ? 'bg-rose-100 text-rose-700' : 'bg-[#FFD600] text-zinc-950'}`}>
+                      {event.label}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-2 border-t border-zinc-200 bg-zinc-50 p-4 text-xs font-bold text-zinc-700 sm:grid-cols-3 sm:p-5 sm:text-sm">
+        <p><span className="mr-2 text-amber-700">01</span>12월 5일 · 자기설득서</p>
+        <p><span className="mr-2 text-amber-700">02</span>12월 12일 · 완벽통제면접</p>
+        <p><span className="mr-2 text-amber-700">03</span>12월 19일 · 취업·이직 전략</p>
+      </div>
+    </div>
   );
 };

@@ -103,7 +103,12 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
               <p className="mt-1 text-sm leading-6 text-emerald-900">1회차 컨설팅 후 방향이 맞지 않는다고 판단되면 24시간 이내에 전액 환불을 요청할 수 있습니다. 세부 적용 조건은 기존 환불 정책에 따릅니다.</p>
             </div>
           </div>
-          {!isClosed && <p className="mt-5 text-center text-sm font-black text-zinc-600">현재 모집 중 · 잔여 {remainingSlots}자리</p>}
+          {!isClosed && (
+            <div className="mt-5 text-center">
+              <p className="text-sm font-black text-zinc-700">현재 모집 중 · 잔여 {remainingSlots}자리</p>
+              <p className="mt-1 text-xs font-bold text-zinc-500">12월 4일(금) 모집 마감 · 12월 5일(토)–19일(토) 운영</p>
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import bootcampCoverDesktop from '../assets/images/bootcamp-story/bootcamp-cover-desktop-v2.webp';
 import bootcampCoverMobile from '../assets/images/bootcamp-story/bootcamp-cover-mobile.webp';
@@ -20,6 +20,9 @@ interface BootcampDetailFlowProps {
 
 type PlanName = '코어' | '프로' | '퍼스트클래스';
 
+const RECRUITMENT_SCHEDULE = '12월 4일(금) 모집 마감';
+const PROGRAM_SCHEDULE = '12월 5일(토)–12월 19일(토) 운영';
+
 export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplicationSubmitted, reviews }) => {
   const [confirmedCount, setConfirmedCount] = useState(0);
   const [isBootcampEnabled, setIsBootcampEnabled] = useState(true);
@@ -30,8 +33,6 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
   const [applicantTargetJob, setApplicantTargetJob] = useState('');
   const [applicantMotivation, setApplicantMotivation] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [showMobileBottomBar, setShowMobileBottomBar] = useState(false);
-  const heroSectionRef = useRef<HTMLElement | null>(null);
 
   const checkFeatures = async () => {
     const features = await fetchSiteFeatures();
@@ -63,16 +64,6 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
       window.removeEventListener('bootcamp_stats_updated', onStatsUpdate);
       window.removeEventListener('site_features_updated', onFeatureUpdate);
     };
-  }, []);
-
-  useEffect(() => {
-    const node = heroSectionRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setShowMobileBottomBar(!entry.isIntersecting);
-    }, { threshold: 0.15 });
-    observer.observe(node);
-    return () => observer.disconnect();
   }, []);
 
   const totalCapacity = 5;
@@ -108,7 +99,7 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
 
   return (
     <div className="w-full overflow-x-clip bg-[#09090B] pb-20 font-sans text-zinc-100 selection:bg-[#FFD600] selection:text-zinc-950 sm:pb-0">
-      <section ref={heroSectionRef} className="mx-auto max-w-7xl sm:px-4 sm:pt-5">
+      <section id="bootcamp-hero" className="mx-auto max-w-7xl sm:px-4 sm:pt-5">
         <h1 className="sr-only">AI를 이기는 리포지셔닝 부트캠프</h1>
         <div className="overflow-hidden border-y border-zinc-800 bg-[#07101d] sm:rounded-[1.75rem] sm:border">
           <img
@@ -125,7 +116,10 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
           />
           <div className="border-t border-zinc-800 px-4 py-4 sm:px-7 sm:py-6">
             <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center">
-              <span className={`self-start rounded-full border px-3 py-1 text-xs font-black sm:mr-auto ${isClosed ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'}`}>{isClosed ? '현재 모집 마감' : `현재 모집 중 · 잔여 ${remainingSlots}자리`}</span>
+              <div className="sm:mr-auto">
+                <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-black ${isClosed ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'}`}>{isClosed ? '현재 모집 마감' : `현재 모집 중 · 잔여 ${remainingSlots}자리`}</span>
+                <p className="mt-2 text-xs font-bold leading-5 text-zinc-400 sm:text-sm">{RECRUITMENT_SCHEDULE}<span className="mx-2 text-zinc-700">·</span>{PROGRAM_SCHEDULE}</p>
+              </div>
               <a href="https://open.kakao.com/o/sEgVEi0h" target="_blank" rel="noopener noreferrer" onClick={handleInquiryClick} className="flex min-h-12 items-center justify-center rounded-xl bg-[#FFD600] px-6 text-sm font-black text-zinc-950">부트캠프 상담 신청하기</a>
               <button type="button" onClick={scrollToPricing} className="min-h-12 rounded-xl border border-zinc-700 px-5 text-sm font-black text-white">프로그램과 수강료 보기</button>
             </div>
@@ -151,12 +145,6 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
       </section>
       <BootcampCoreSections />
       <BootcampOfferSections isClosed={isClosed} remainingSlots={remainingSlots} onInquiry={handleInquiryClick} onOpenPlan={handleOpenPlan} />
-
-      {showMobileBottomBar && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex min-h-[68px] items-center border-t border-zinc-800 bg-[#101014]/95 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_35px_rgba(0,0,0,0.35)] backdrop-blur sm:hidden">
-          <a href="https://open.kakao.com/o/sEgVEi0h" target="_blank" rel="noopener noreferrer" onClick={handleInquiryClick} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#FFD600] px-4 text-sm font-black text-zinc-950">부트캠프 상담 신청하기</a>
-        </div>
-      )}
 
       {isApplyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:p-4" onMouseDown={(event) => event.target === event.currentTarget && setIsApplyModalOpen(false)}>

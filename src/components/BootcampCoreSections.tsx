@@ -7,6 +7,7 @@ import strategyPyramidImg from '../assets/images/bootcamp-story/strategy-pyramid
 import aiToolsStrategyImg from '../assets/images/bootcamp-story/ai-tools-strategy.png';
 import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp';
 import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.gif';
+import { BootcampScheduleCalendar } from './BootcampScheduleCalendar';
 
 export const BootcampCoreSections: React.FC = () => {
   const [selectedReview, setSelectedReview] = useState<BootcampReview | null>(null);
@@ -194,6 +195,8 @@ export const BootcampCoreSections: React.FC = () => {
               듣고 끝나는 강의가 아닙니다. 매주 배운 내용을 당신의 경험과 실제 지원 기업에 적용합니다.
             </p>
           </div>
+
+          <BootcampScheduleCalendar />
 
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
             <article className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8">

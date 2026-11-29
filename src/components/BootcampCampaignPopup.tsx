@@ -15,8 +15,8 @@ interface BootcampCampaignPopupProps {
 const HIDE_UNTIL_KEY = 'reposition_bootcamp_popup_hide_until';
 const VARIANT_INDEX_KEY = 'reposition_bootcamp_popup_variant_index';
 const SIX_HOURS = 6 * 60 * 60 * 1000;
-const BOOTCAMP_RECRUITMENT_START = new Date('2026-10-08T00:00:00+09:00').getTime();
-const BOOTCAMP_DEADLINE = new Date('2026-10-23T21:00:00+09:00').getTime();
+const BOOTCAMP_RECRUITMENT_START = new Date('2026-11-29T00:00:00+09:00').getTime();
+const BOOTCAMP_DEADLINE = new Date('2026-12-04T23:59:59+09:00').getTime();
 const BOOTCAMP_CAPACITY = 5;
 
 function getRemainingTime(now: number) {
@@ -313,7 +313,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
               {variant.badge}
             </span>
             <div className="hidden text-right sm:block">
-              <p className="text-[9px] font-bold text-zinc-500">10월 23일 오후 9시 마감</p>
+              <p className="text-[9px] font-bold text-zinc-500">12월 4일 금요일 모집 마감</p>
               <p className="mt-0.5 font-mono text-xs font-black text-black">{countdownText}</p>
               <p className="mt-0.5 text-[9px] font-bold text-zinc-500">
                 현재 {displayCount}/{BOOTCAMP_CAPACITY}명 · 잔여 {remainingSlots}명
@@ -346,7 +346,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
             </div>
           </div>
           <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FFD600] px-5 py-4 text-sm font-black text-black transition hover:bg-yellow-300">
-            {isClosed ? '9기 모집 마감' : variant.cta}
+            {isClosed ? '부트캠프 모집 마감' : variant.cta}
             <ArrowRight className="h-4 w-4" />
           </span>
         </button>
