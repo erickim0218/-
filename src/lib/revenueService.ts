@@ -23,7 +23,7 @@ export const DEFAULT_REVENUE_PRODUCTS: Omit<RevenueProduct, 'id' | 'created_at' 
     product_group: 'bootcamp',
     plan_code: 'bootcamp_firstclass',
     plan_name: '부트캠프 퍼스트클래스 플랜',
-    default_price: 1200000,
+    default_price: 590000,
     is_active: true,
     sort_order: 3
   },
