@@ -5,12 +5,27 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const FIRST_DAY_OFFSET = 2;
 const DAYS_IN_DECEMBER = 31;
 
-const EVENTS: Record<number, { label: string; tone: 'deadline' | 'class' }> = {
+const EVENTS: Record<number, { label: string; subtitle?: string; tone: 'deadline' | 'class' }> = {
   11: { label: '모집 마감', tone: 'deadline' },
-  12: { label: '1주차', tone: 'class' },
-  19: { label: '2주차', tone: 'class' },
-  27: { label: '3주차', tone: 'class' }
+  12: { label: '1주차', subtitle: '자기설득서', tone: 'class' },
+  19: { label: '2주차', subtitle: '완벽통제면접', tone: 'class' },
+  27: { label: '3주차', subtitle: '취업 STP·REAL NEEDS', tone: 'class' }
 };
+
+const CALENDAR_WEEKS = [
+  {
+    number: '01', range: '12월 12일–18일', title: '자기설득서 · 취업 및 자소서 리포지셔닝',
+    steps: ['라이브 강의', '1:1 밀착 컨설팅 · 개별 일정 조율', '1차 과제 제출', '피드백 기반 자소서·이력서·포트폴리오 수정']
+  },
+  {
+    number: '02', range: '12월 19일–26일', title: '완벽통제면접 · 면접 리포지셔닝',
+    steps: ['라이브 강의', '1:1 밀착 컨설팅 · 개별 일정 조율', '2차 과제 제출', '피드백 기반 면접 답변·지원 서류 고도화']
+  },
+  {
+    number: '03', range: '12월 27일', title: '취업 STP · REAL NEEDS · 완벽설득포트폴리오',
+    steps: ['3주차 라이브 강의', '누적 피드백 종합 반영', '이력서·포트폴리오 설득 구조 완성', '실전 지원 전략 최종 고도화']
+  }
+];
 
 const WEEKS = [
   {
@@ -110,7 +125,7 @@ export const BootcampScheduleCalendar: React.FC = () => {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_18px_55px_rgba(24,24,27,0.08)]" aria-labelledby="monthly-calendar-title">
+      <section id="monthly-calendar" className="scroll-mt-24 mx-auto max-w-5xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_18px_55px_rgba(24,24,27,0.08)]" aria-labelledby="monthly-calendar-title">
         <div className="flex flex-col gap-3 border-b border-zinc-200 bg-zinc-950 px-5 py-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD600] text-zinc-950"><CalendarDays className="h-5 w-5" aria-hidden="true" /></span><div><p className="text-xs font-black tracking-[0.13em] text-[#FFD600]">MONTHLY SCHEDULE</p><h3 id="monthly-calendar-title" className="mt-1 text-xl font-black">2026년 12월 일정</h3></div></div>
           <div className="text-left text-xs font-bold leading-5 text-zinc-300 sm:text-right"><p>12월 11일(금) 모집 마감</p><p className="text-white">12월 12일(토)–27일(일) 운영</p></div>
@@ -123,11 +138,22 @@ export const BootcampScheduleCalendar: React.FC = () => {
             const event = day ? EVENTS[day] : undefined;
             const inProgram = Boolean(day && day >= 12 && day <= 27);
             const weekdayIndex = index % 7;
-            return <div key={`${day ?? 'empty'}-${index}`} className={`min-h-[68px] min-w-0 p-1.5 sm:min-h-[86px] sm:p-2.5 ${inProgram ? 'bg-amber-50' : 'bg-white'}`}>{day && <><span className={`block text-xs font-bold ${weekdayIndex === 0 ? 'text-rose-500' : weekdayIndex === 6 ? 'text-blue-600' : 'text-zinc-500'}`}>{day}</span>{event && <span className={`mt-1.5 block rounded-md px-1 py-1.5 text-center text-[9px] font-black leading-tight sm:text-[11px] ${event.tone === 'deadline' ? 'bg-rose-100 text-rose-700' : 'bg-[#FFD600] text-zinc-950'}`}>{event.label}</span>}</>}</div>;
+            return <div key={`${day ?? 'empty'}-${index}`} className={`min-h-[76px] min-w-0 p-1.5 sm:min-h-[112px] sm:p-2.5 ${inProgram ? 'bg-amber-50' : 'bg-white'}`}>{day && <><span className={`block text-xs font-bold sm:text-sm ${weekdayIndex === 0 ? 'text-rose-500' : weekdayIndex === 6 ? 'text-blue-600' : 'text-zinc-500'}`}>{day}</span>{event && <div className={`mt-1.5 rounded-md px-1 py-1.5 text-center leading-tight ${event.tone === 'deadline' ? 'bg-rose-100 text-rose-700' : 'bg-[#FFD600] text-zinc-950'}`}><span className="block text-[9px] font-black sm:text-xs">{event.label}</span>{event.subtitle && <span className="mt-0.5 block break-keep text-[7px] font-bold leading-[1.25] sm:mt-1 sm:text-[10px]">{event.subtitle}</span>}</div>}</>}</div>;
           })}
         </div>
-        <div className="grid gap-2 border-t border-zinc-200 bg-zinc-50 p-4 text-xs font-bold text-zinc-700 sm:grid-cols-3 sm:p-5 sm:text-sm">
-          <p><span className="mr-2 text-amber-700">01</span>12월 12일 · 자기설득서</p><p><span className="mr-2 text-amber-700">02</span>12월 19일 · 완벽통제면접</p><p><span className="mr-2 text-amber-700">03</span>12월 27일 · 취업·이직 전략</p>
+        <div className="grid gap-px border-t border-zinc-200 bg-zinc-200 lg:grid-cols-3">
+          {CALENDAR_WEEKS.map((week) => (
+            <article key={week.number} className="bg-zinc-50 p-4 text-left sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-black text-amber-700"><span className="mr-2 text-lg">{week.number}</span>{week.range}</p>
+                <span className="rounded-full bg-zinc-950 px-2.5 py-1 text-[10px] font-black text-white">{week.number}주차</span>
+              </div>
+              <h4 className="mt-3 text-sm font-black leading-6 text-zinc-950 sm:text-base">{week.title}</h4>
+              <ol className="mt-4 space-y-2 border-l-2 border-amber-300 pl-4 text-xs font-bold leading-5 text-zinc-600 sm:text-sm">
+                {week.steps.map((step, stepIndex) => <li key={step}><span className="mr-2 text-amber-700">{stepIndex + 1}</span>{step}</li>)}
+              </ol>
+            </article>
+          ))}
         </div>
       </section>
 

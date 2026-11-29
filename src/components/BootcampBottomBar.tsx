@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calendar } from 'lucide-react';
+import { ArrowRight, Calendar, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchSiteFeatures } from '../lib/siteFeatures';
 import { trackAnalyticsEvent } from '../lib/analytics';
@@ -86,27 +86,41 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
     onTabChange('bootcamp');
   };
 
+  const openSchedule = () => {
+    const scrollToSchedule = () => document.getElementById('monthly-calendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (currentTab === 'bootcamp') {
+      scrollToSchedule();
+      return;
+    }
+    onTabChange('bootcamp');
+    window.setTimeout(scrollToSchedule, 250);
+  };
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 min-h-[64px] border-t border-zinc-800 bg-[#121216]/95 px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-12px_35px_rgba(0,0,0,0.35)] backdrop-blur-md sm:px-4 sm:py-3">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-[#121216]/95 px-3 pb-[calc(0.7rem+env(safe-area-inset-bottom))] pt-2.5 text-white shadow-[0_-12px_35px_rgba(0,0,0,0.35)] backdrop-blur-md sm:px-4 sm:py-3">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="hidden shrink-0 rounded-lg bg-[#FFD600] px-2.5 py-1 text-xs font-black text-zinc-950 sm:inline-flex">BOOTCAMP</span>
           <span className="relative flex h-2 w-2 shrink-0">
             {!isClosed && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />}
             <span className={`relative inline-flex h-2 w-2 rounded-full ${isClosed ? 'bg-zinc-500' : 'bg-emerald-500'}`} />
           </span>
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:block">
             <p className="truncate text-[11px] font-bold text-zinc-300 sm:text-sm">
               {isClosed ? '현재 모집 마감' : <>실시간 모집 <strong className="text-[#FFD600]">{displayCount}/{CAPACITY}명</strong> · 잔여 {remainingSpots}자리</>}
             </p>
-            <p className="truncate text-[10px] font-bold text-zinc-500 sm:text-xs">12.11(금) 모집 마감 · 12.12(토)–27(일) 운영</p>
+            <p className="shrink-0 text-[10px] font-bold text-zinc-500 sm:mt-0.5 sm:text-xs">12.11 마감 · 12.12–27 운영</p>
           </div>
         </div>
 
-        <button type="button" onClick={openBootcamp} className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] px-4 text-xs font-black text-zinc-950 transition hover:bg-[#ffe033] sm:px-5 sm:text-sm">
-          <Calendar className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-          <span>{isClosed ? '예약 문의' : '신청하기'}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <div className="grid grid-cols-[0.82fr_1.18fr] gap-2 sm:flex sm:shrink-0">
+          <button type="button" onClick={openSchedule} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-800 px-3 text-[11px] font-black text-zinc-200 transition hover:bg-zinc-700 sm:min-h-11 sm:px-4 sm:text-xs">
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" /><span>일정 달력</span>
+          </button>
+          <button type="button" onClick={openBootcamp} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] px-3 text-[11px] font-black text-zinc-950 transition hover:bg-[#ffe033] sm:min-h-11 sm:px-5 sm:text-sm">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /><span>{isClosed ? '다음 기수 예약 문의' : '부트캠프 신청하기'}</span><ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );
