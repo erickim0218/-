@@ -7,6 +7,7 @@ import strategyPyramidImg from '../assets/images/bootcamp-story/strategy-pyramid
 import aiToolsStrategyImg from '../assets/images/bootcamp-story/ai-tools-strategy.png';
 import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp';
 import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.gif';
+import brandStrategyCollage from '../assets/images/bootcamp-story/brand-strategy-collage.webp';
 import { BootcampScheduleCalendar } from './BootcampScheduleCalendar';
 
 export const BootcampCoreSections: React.FC = () => {
@@ -294,15 +295,21 @@ export const BootcampCoreSections: React.FC = () => {
             <p className="text-sm font-black tracking-[0.14em] text-amber-700">ABOUT PLANNER J</p>
             <h2 className="mt-4 text-3xl font-black leading-tight tracking-[-0.045em] sm:text-5xl">상품을 선택하게 만드는 전략,<br />사람에게는 왜 적용하지 않을까요?</h2>
           </div>
-          <div className="mx-auto mt-10 max-w-3xl border-l border-zinc-300 pl-6 sm:pl-10">
-            <p className="text-lg font-black leading-8">국내외 주요 광고대행사 및 국내 대기업에서의 전략기획 경험</p>
-            <p className="mt-2 text-sm font-bold text-zinc-500">광고 · 브랜딩 · 마케팅 · 사업전략</p>
-            <div className="mt-8 space-y-5 text-base leading-8 text-zinc-600">
-              <p>시장에서 선택받기 위한 전략을 설계해왔습니다. 그리고 기업과 브랜드에 적용하던 전략적 사고를 개인의 취업과 이직에 적용하기 시작했습니다.</p>
-              <p>취업도 결국 선택의 문제입니다. 그럴듯하게 포장하는 것이 아니라, 가진 가치가 제대로 평가받도록 만드는 것. 그것이 리포지셔닝을 만든 이유입니다.</p>
+          <div className="mx-auto mt-10 grid max-w-5xl gap-8 border-l border-zinc-300 pl-6 sm:pl-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.75fr)] lg:items-end">
+            <div>
+              <p className="text-lg font-black leading-8">국내외 주요 광고대행사 및 국내 대기업에서의 전략기획 경험</p>
+              <p className="mt-2 text-sm font-bold text-zinc-500">광고 · 브랜딩 · 마케팅 · 사업전략</p>
+              <div className="mt-8 space-y-5 text-base leading-8 text-zinc-600">
+                <p>시장에서 선택받기 위한 전략을 설계해왔습니다. 그리고 기업과 브랜드에 적용하던 전략적 사고를 개인의 취업과 이직에 적용하기 시작했습니다.</p>
+                <p>취업도 결국 선택의 문제입니다. 그럴듯하게 포장하는 것이 아니라, 가진 가치가 제대로 평가받도록 만드는 것. 그것이 리포지셔닝을 만든 이유입니다.</p>
+              </div>
+              <p className="mt-9 text-2xl font-black leading-9">저를 만난 순간,<br />당신은 이미 ‘기획자’입니다.</p>
+              <p className="mt-4 text-sm font-bold text-zinc-500">기획자 J 드림.</p>
             </div>
-            <p className="mt-9 text-2xl font-black leading-9">저를 만난 순간,<br />당신은 이미 ‘기획자’입니다.</p>
-            <p className="mt-4 text-sm font-bold text-zinc-500">기획자 J 드림.</p>
+            <figure className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 shadow-[0_18px_45px_rgba(24,24,27,0.10)]">
+              <img src={brandStrategyCollage} alt="브랜드 전략의 다양한 접점을 상징하는 브랜드 아이덴티티 이미지" className="aspect-[3/2] h-auto w-full object-cover" loading="lazy" />
+              <figcaption className="border-t border-zinc-200 bg-white px-4 py-3 text-xs font-bold leading-5 text-zinc-500">상품과 브랜드를 선택하게 만드는 전략적 사고를, 개인의 취업과 이직에 적용합니다.</figcaption>
+            </figure>
           </div>
         </div>
       </section>

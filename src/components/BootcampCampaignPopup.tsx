@@ -16,7 +16,7 @@ const HIDE_UNTIL_KEY = 'reposition_bootcamp_popup_hide_until';
 const VARIANT_INDEX_KEY = 'reposition_bootcamp_popup_variant_index';
 const SIX_HOURS = 6 * 60 * 60 * 1000;
 const BOOTCAMP_RECRUITMENT_START = new Date('2026-11-29T00:00:00+09:00').getTime();
-const BOOTCAMP_DEADLINE = new Date('2026-12-04T23:59:59+09:00').getTime();
+const BOOTCAMP_DEADLINE = new Date('2026-12-11T23:59:59+09:00').getTime();
 const BOOTCAMP_CAPACITY = 5;
 
 function getRemainingTime(now: number) {
@@ -313,7 +313,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
               {variant.badge}
             </span>
             <div className="hidden text-right sm:block">
-              <p className="text-[9px] font-bold text-zinc-500">12월 4일 금요일 모집 마감</p>
+              <p className="text-[9px] font-bold text-zinc-500">12월 11일 금요일 모집 마감</p>
               <p className="mt-0.5 font-mono text-xs font-black text-black">{countdownText}</p>
               <p className="mt-0.5 text-[9px] font-bold text-zinc-500">
                 현재 {displayCount}/{BOOTCAMP_CAPACITY}명 · 잔여 {remainingSlots}명

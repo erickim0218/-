@@ -13,7 +13,7 @@ interface BootcampBottomBarProps {
 }
 
 const CAPACITY = 5;
-const DEADLINE = new Date('2026-12-04T23:59:59+09:00').getTime();
+const DEADLINE = new Date('2026-12-11T23:59:59+09:00').getTime();
 
 export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
   currentTab,
@@ -73,8 +73,7 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
   const shouldHide =
     (currentTab !== 'home' && currentTab !== 'bootcamp') ||
     excludedTabs.includes(currentTab) ||
-    currentTier === 'BOOTCAMP' ||
-    Boolean(isAdmin) ||
+    (!isAdmin && currentTier === 'BOOTCAMP') ||
     (currentTab === 'bootcamp' && isHeroVisible);
   if (shouldHide) return null;
 
@@ -99,7 +98,7 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
             <p className="truncate text-[11px] font-bold text-zinc-300 sm:text-sm">
               {isClosed ? '현재 모집 마감' : <>실시간 모집 <strong className="text-[#FFD600]">{displayCount}/{CAPACITY}명</strong> · 잔여 {remainingSpots}자리</>}
             </p>
-            <p className="truncate text-[10px] font-bold text-zinc-500 sm:text-xs">12.4(금) 모집 마감 · 12.5(토)–19(토) 운영</p>
+            <p className="truncate text-[10px] font-bold text-zinc-500 sm:text-xs">12.11(금) 모집 마감 · 12.12(토)–27(일) 운영</p>
           </div>
         </div>
 

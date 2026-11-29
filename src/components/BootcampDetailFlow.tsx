@@ -20,8 +20,8 @@ interface BootcampDetailFlowProps {
 
 type PlanName = '코어' | '프로' | '퍼스트클래스';
 
-const RECRUITMENT_SCHEDULE = '12월 4일(금) 모집 마감';
-const PROGRAM_SCHEDULE = '12월 5일(토)–12월 19일(토) 운영';
+const RECRUITMENT_SCHEDULE = '12월 11일(금) 모집 마감';
+const PROGRAM_SCHEDULE = '12월 12일(토)–12월 27일(일) 운영';
 
 export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplicationSubmitted, reviews }) => {
   const [confirmedCount, setConfirmedCount] = useState(0);

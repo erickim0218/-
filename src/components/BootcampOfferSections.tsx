@@ -106,7 +106,7 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
           {!isClosed && (
             <div className="mt-5 text-center">
               <p className="text-sm font-black text-zinc-700">현재 모집 중 · 잔여 {remainingSlots}자리</p>
-              <p className="mt-1 text-xs font-bold text-zinc-500">12월 4일(금) 모집 마감 · 12월 5일(토)–19일(토) 운영</p>
+              <p className="mt-1 text-xs font-bold text-zinc-500">12월 11일(금) 모집 마감 · 12월 12일(토)–27일(일) 운영</p>
             </div>
           )}
         </div>
