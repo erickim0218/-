@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calendar, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchSiteFeatures } from '../lib/siteFeatures';
 import { trackAnalyticsEvent } from '../lib/analytics';
@@ -14,6 +14,7 @@ interface BootcampBottomBarProps {
 
 const CAPACITY = 5;
 const DEADLINE = new Date('2026-12-11T23:59:59+09:00').getTime();
+const KAKAO_CONSULTING_URL = 'https://open.kakao.com/o/sEgVEi0h';
 
 export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
   currentTab,
@@ -81,9 +82,8 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
   const remainingSpots = Math.max(0, CAPACITY - displayCount);
   const isClosed = !isBootcampEnabled || now >= DEADLINE || displayCount >= CAPACITY;
 
-  const openBootcamp = () => {
-    void trackAnalyticsEvent({ eventName: 'bootcamp_click', buttonLocation: 'bottom_fixed_inquiry', bootcampCohort: 9 });
-    onTabChange('bootcamp');
+  const trackConsultingClick = () => {
+    void trackAnalyticsEvent({ eventName: 'inquiry_click', buttonLocation: 'bottom_fixed_inquiry', bootcampCohort: 9 });
   };
 
   const openSchedule = () => {
@@ -117,9 +117,9 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
           <button type="button" onClick={openSchedule} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-800 px-3 text-[11px] font-black text-zinc-200 transition hover:bg-zinc-700 sm:min-h-11 sm:px-4 sm:text-xs">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" /><span>일정 달력</span>
           </button>
-          <button type="button" onClick={openBootcamp} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] px-3 text-[11px] font-black text-zinc-950 transition hover:bg-[#ffe033] sm:min-h-11 sm:px-5 sm:text-sm">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /><span>{isClosed ? '다음 기수 예약 문의' : '부트캠프 신청하기'}</span><ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          <a href={KAKAO_CONSULTING_URL} target="_blank" rel="noopener noreferrer" onClick={trackConsultingClick} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] px-3 text-[11px] font-black text-zinc-950 transition hover:bg-[#ffe033] sm:min-h-11 sm:px-5 sm:text-sm" aria-label="카카오톡으로 부트캠프 상담하기 (새 창 열림)">
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /><span>카카오톡 상담하기</span><ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </div>
