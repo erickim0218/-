@@ -17,11 +17,11 @@ const plans: Array<{ name: PlanName; price: string; note: string; featured?: boo
     benefits: ['3주 라이브 전략 특강', '프로자료 전체 및 실전 프롬프트', '1:1 컨설팅 2회', '과제 피드백 2회', '이력서 점검']
   },
   {
-    name: '프로', price: '390,000원', note: '3주 동안 가장 밀도 있게 적용하는 과정', featured: true,
+    name: '프로', price: '390,000원', note: '3주 동안 가장 밀도 있게 적용하는 과정',
     benefits: ['코어 플랜 전체 혜택', '주차별 1:1 컨설팅 3회', '자기소개서 정밀 피드백 3회', '운영 기간 내 카카오톡 피드백']
   },
   {
-    name: '퍼스트클래스', price: '690,000원', note: '최종 합격까지 장기 밀착 관리',
+    name: '퍼스트클래스', price: '590,000원', note: '최종 합격까지 장기 밀착 관리', featured: true,
     benefits: ['프로 플랜 전체 혜택', '취업 시즌 내 1:1 컨설팅', '자기소개서·면접 피드백', '최종 합격까지 밀착 관리']
   }
 ];
