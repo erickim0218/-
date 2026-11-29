@@ -6,7 +6,7 @@ import { ReviewDetailModal } from './BootcampReviewsShowcase';
 import strategyPyramidImg from '../assets/images/bootcamp-story/strategy-pyramid-v2.webp';
 import aiToolsStrategyImg from '../assets/images/bootcamp-story/ai-tools-strategy.png';
 import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp';
-import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.png';
+import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.gif';
 
 export const BootcampCoreSections: React.FC = () => {
   const [selectedReview, setSelectedReview] = useState<BootcampReview | null>(null);
