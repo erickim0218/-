@@ -6,8 +6,7 @@ import { ReviewDetailModal } from './BootcampReviewsShowcase';
 import strategyPyramidImg from '../assets/images/bootcamp-story/strategy-pyramid-v2.webp';
 import aiToolsStrategyImg from '../assets/images/bootcamp-story/ai-tools-strategy.png';
 import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp';
-import consultingPreviewVideo from '../assets/videos/one-to-one-consulting-preview.mp4';
-import consultingPreviewPoster from '../assets/images/bootcamp-story/consulting-preview-poster.jpg';
+import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.png';
 
 export const BootcampCoreSections: React.FC = () => {
   const [selectedReview, setSelectedReview] = useState<BootcampReview | null>(null);
@@ -272,18 +271,13 @@ export const BootcampCoreSections: React.FC = () => {
             <div>
               <p className="mb-3 text-sm font-black text-white">실제 컨설팅은 이렇게 진행됩니다.</p>
               <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-black">
-                <video
-                  className="aspect-video w-full bg-black object-contain"
-                  controls
-                  playsInline
-                  preload="metadata"
-                  poster={consultingPreviewPoster}
-                  aria-label="실제 1대1 밀착 컨설팅 미리보기"
-                  onPlay={() => void trackAnalyticsEvent({ eventName: 'bootcamp_consulting_video_play', buttonLocation: 'consulting_video', bootcampCohort: 9 })}
-                >
-                  <source src={consultingPreviewVideo} type="video/mp4" />
-                </video>
-                <div className="border-t border-zinc-800 px-4 py-3 text-sm leading-6 text-zinc-400">실제 리포지셔닝 1:1 컨설팅 진행 모습 · 약 1분 미리보기 · 개인정보 가림 처리</div>
+                <img
+                  src={consultingPrivatePreview}
+                  alt="개인정보를 가린 실제 리포지셔닝 1대1 컨설팅 화면"
+                  className="aspect-video h-auto w-full bg-black object-contain"
+                  loading="lazy"
+                />
+                <div className="border-t border-zinc-800 px-4 py-3 text-sm leading-6 text-zinc-400">실제 리포지셔닝 1:1 컨설팅 진행 화면 · 개인정보 가림 처리</div>
               </div>
             </div>
           </div>
