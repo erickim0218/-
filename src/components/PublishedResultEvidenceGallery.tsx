@@ -12,8 +12,7 @@ const VERIFIED_BEFORE: Record<string, string> = {
 };
 
 function evidenceVisibility(index: number, expanded: boolean) {
-  if (expanded || index < 4) return 'block';
-  if (index < 6) return 'hidden sm:block';
+  if (expanded || index < 6) return 'block';
   return 'hidden';
 }
 

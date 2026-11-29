@@ -9,11 +9,7 @@ import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp
 import consultingPreviewVideo from '../assets/videos/one-to-one-consulting-preview.mp4';
 import consultingPreviewPoster from '../assets/images/bootcamp-story/consulting-preview-poster.jpg';
 
-interface BootcampCoreSectionsProps {
-  reviewsSection?: React.ReactNode;
-}
-
-export const BootcampCoreSections: React.FC<BootcampCoreSectionsProps> = ({ reviewsSection }) => {
+export const BootcampCoreSections: React.FC = () => {
   const [selectedReview, setSelectedReview] = useState<BootcampReview | null>(null);
   const [activeSituation, setActiveSituation] = useState(0);
   const beforeAfterRef = useRef<HTMLElement | null>(null);
@@ -313,8 +309,6 @@ export const BootcampCoreSections: React.FC<BootcampCoreSectionsProps> = ({ revi
           </div>
         </div>
       </section>
-
-      {reviewsSection}
 
       <section id="situation-reviews" className="scroll-mt-28 bg-[#F5F5F3] px-4 py-16 text-zinc-950 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
