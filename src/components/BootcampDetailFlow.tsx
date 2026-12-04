@@ -10,7 +10,7 @@ import { BootcampReviewsShowcase } from './BootcampReviewsShowcase';
 import { PublishedResultEvidenceGallery } from './PublishedResultEvidenceGallery';
 import { BootcampCoreSections } from './BootcampCoreSections';
 import { BootcampOfferSections } from './BootcampOfferSections';
-import { BootcampTopProof } from './BootcampTopProof';
+import { BootcampTwistShowcase } from './BootcampTwistShowcase';
 import { BOOTCAMP_COHORT, getBootcampStatus } from '../lib/bootcampCohort';
 
 interface BootcampDetailFlowProps {
@@ -154,25 +154,26 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
       <nav className="border-y border-zinc-800 bg-[#0B0B0E] px-4 py-3 sm:sticky sm:top-16 sm:z-30 sm:bg-[#0B0B0E]/95 sm:backdrop-blur" aria-label="부트캠프 상세 바로가기">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 text-xs font-bold text-zinc-300 sm:flex sm:overflow-x-auto sm:text-sm sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
           {[
-            ['대표 사례', '#top-proof'], ['왜 리포지셔닝인가', '#why-repositioning'], ['3주 과정', '#bootcamp-schedule'], ['수강료', '#pricing-plans'], ['합격 소식', '#actual-reviews'], ['FAQ', '#faq']
+            ['실제 후기', '#actual-reviews'], ['소제목 예시', '#twist'], ['3주 과정', '#bootcamp-schedule'], ['1:1 컨설팅', '#one-to-one'], ['수강료', '#pricing-plans'], ['FAQ', '#faq']
           ].map(([label, href]) => <a key={href} href={href} className="flex min-h-10 items-center justify-center rounded-xl border border-zinc-700 px-2 py-2 text-center leading-4 transition hover:border-[#FFD600] hover:text-white sm:shrink-0 sm:rounded-full sm:px-4">{label}</a>)}
         </div>
       </nav>
 
-      <BootcampTopProof />
+      <PublishedResultEvidenceGallery />
+      <BootcampReviewsShowcase reviews={reviewSource} />
       <section className="border-b border-zinc-800 bg-[#0B0B0E] px-4 py-14 text-center sm:py-20">
         <h2 className="text-3xl font-black leading-tight tracking-[-0.04em] text-white [word-break:keep-all] sm:text-5xl">대체 무엇을 바꿨길래,<br />이런 결과가 나오는 걸까요?</h2>
         <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-zinc-400">경험을 새로 만드는 것이 아니라, 이미 가진 경험을 기업에 전달하는 방식을 다시 설계하는 것.</p>
         <p className="mt-6 text-2xl font-black leading-9 text-[#FFD600]">스펙은 바꾸지 않습니다.<br />읽히는 방식을 바꿉니다.</p>
-        <p className="mt-6 text-sm font-black tracking-[0.04em] text-white">지금부터 리포지셔닝의 전략을 소개합니다.</p>
+        <p className="mt-6 text-sm font-black tracking-[0.04em] text-white">말보다, 실제 한 줄로 보여드릴게요.</p>
       </section>
+      <BootcampTwistShowcase />
       <BootcampCoreSections />
       <BootcampOfferSections
         isClosed={isClosed}
         remainingSlots={remainingSlots}
         onInquiry={handleInquiryClick}
         onOpenPlan={handleOpenPlan}
-        afterPricing={<><PublishedResultEvidenceGallery /><BootcampReviewsShowcase reviews={reviewSource} /></>}
       />
 
       {isApplyModalOpen && (
