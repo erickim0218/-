@@ -210,7 +210,7 @@ export const FeaturedCoursesSection: React.FC<{
               <div>
                 <h3 className="text-xl font-black text-white">AI를 이기는 리포지셔닝 부트캠프</h3>
                 <p className="text-xs text-[#FFD600] font-bold pt-1">
-                  🔥 1기~8기 연속 전회 완판 릴레이!
+                  🔥 1기~9기 연속 전회 완판 릴레이!
                 </p>
                 <p className="text-xs text-zinc-400 pt-2 leading-relaxed">
                   AI가 대신 만들 수 없는 나만의 판단과 성과를 찾아, 서류와 면접에서 증명할 전략으로 완성합니다.
