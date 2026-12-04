@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BOOTCAMP_COHORT } from '../lib/bootcampCohort';
 import { Award, BriefcaseBusiness, FileCheck2, MessageSquareText, X } from 'lucide-react';
 import { BOOTCAMP_REVIEWS, BootcampReview } from '../data/bootcampReviews';
 import { trackAnalyticsEvent } from '../lib/analytics';
@@ -135,7 +136,7 @@ export function BootcampResultsShowcase({ reviews = BOOTCAMP_REVIEWS }: { review
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !trackedRef.current) {
         trackedRef.current = true;
-        void trackAnalyticsEvent({ eventName: 'bootcamp_results_view', buttonLocation: 'real_results', bootcampCohort: 9 });
+        void trackAnalyticsEvent({ eventName: 'bootcamp_results_view', buttonLocation: 'real_results', bootcampCohort: BOOTCAMP_COHORT.number });
       }
     }, { threshold: 0.25 });
     observer.observe(node);
@@ -144,7 +145,7 @@ export function BootcampResultsShowcase({ reviews = BOOTCAMP_REVIEWS }: { review
 
   const openCase = (item: ResultCase) => {
     setSelectedCase(item);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_result_open', buttonLocation: item.id, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_result_open', buttonLocation: item.id, bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
   return (

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BOOTCAMP_COHORT } from '../lib/bootcampCohort';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, Images, X } from 'lucide-react';
 import { BootcampResultEvidence, fetchPublishedResultEvidence } from '../lib/bootcampResultEvidence';
 import { trackAnalyticsEvent } from '../lib/analytics';
@@ -92,7 +93,7 @@ export function PublishedResultEvidenceGallery() {
   const open = (index: number) => {
     setImageIndex(0);
     setSelectedIndex(index);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_result_open', buttonLocation: items[index].case_key, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_result_open', buttonLocation: items[index].case_key, bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
   return (
@@ -141,7 +142,7 @@ export function PublishedResultEvidenceGallery() {
           ))}
         </div>
 
-        {rest.length > 4 && <div className="mt-7 text-center"><button type="button" onClick={() => { setExpanded((value) => !value); void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_more_click', buttonLocation: 'real_results', bootcampCohort: 9 }); }} className="min-h-12 rounded-xl border border-zinc-700 px-6 text-sm font-black text-white transition hover:border-[#FFD600]">{expanded ? '후기 접기' : '실제 후기 더 보기'}</button></div>}
+        {rest.length > 4 && <div className="mt-7 text-center"><button type="button" onClick={() => { setExpanded((value) => !value); void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_more_click', buttonLocation: 'real_results', bootcampCohort: BOOTCAMP_COHORT.number }); }} className="min-h-12 rounded-xl border border-zinc-700 px-6 text-sm font-black text-white transition hover:border-[#FFD600]">{expanded ? '후기 접기' : '실제 후기 더 보기'}</button></div>}
         <p className="mt-6 text-center text-xs leading-6 text-zinc-500">수강생이 직접 보내준 실제 사례입니다. 개인에 따라 결과는 달라질 수 있습니다.</p>
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BOOTCAMP_COHORT } from '../lib/bootcampCohort';
 import { ChevronDown, Star, X } from 'lucide-react';
 import { BOOTCAMP_REVIEWS, BootcampReview } from '../data/bootcampReviews';
 import { trackAnalyticsEvent } from '../lib/analytics';
@@ -174,7 +175,7 @@ export const BootcampReviewsShowcase: React.FC<BootcampReviewsShowcaseProps> = (
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !hasTrackedView.current) {
         hasTrackedView.current = true;
-        void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_view', buttonLocation: 'top_reviews', bootcampCohort: 9 });
+        void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_view', buttonLocation: 'top_reviews', bootcampCohort: BOOTCAMP_COHORT.number });
       }
     }, { threshold: 0.25 });
     observer.observe(element);
@@ -183,13 +184,13 @@ export const BootcampReviewsShowcase: React.FC<BootcampReviewsShowcaseProps> = (
 
   const openReview = (review: BootcampReview) => {
     setSelectedReview(review);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_review_open', buttonLocation: `review_${review.id}`, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_review_open', buttonLocation: `review_${review.id}`, bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
   const selectFilter = (filter: ReviewFilter) => {
     setActiveFilter(filter);
     setVisibleCount(3);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_review_filter', buttonLocation: filter, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_review_filter', buttonLocation: filter, bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
   return (
@@ -248,7 +249,7 @@ export const BootcampReviewsShowcase: React.FC<BootcampReviewsShowcaseProps> = (
               type="button"
               onClick={() => {
                 setVisibleCount((count) => count + 6);
-                void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_more', buttonLocation: activeFilter, bootcampCohort: 9 });
+                void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_more', buttonLocation: activeFilter, bootcampCohort: BOOTCAMP_COHORT.number });
               }}
               className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-zinc-700 px-6 text-sm font-black text-white transition hover:border-[#FFD600]"
             >

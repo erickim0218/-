@@ -78,7 +78,7 @@ export const HeroSection: React.FC<HomeSectionsProps> = ({ onTabChange, siteFeat
               trackAnalyticsEvent({
                 eventName: 'bootcamp_click',
                 buttonLocation: 'home_bootcamp_cta',
-                bootcampCohort: 9
+                bootcampCohort: BOOTCAMP_COHORT.number
               });
               onTabChange('bootcamp');
             }}
@@ -677,7 +677,7 @@ export const BootcampCurriculumPreview: React.FC<{
 
         <div className="p-6 bg-[#18181C] border border-[#FFD600]/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="space-y-1">
-            <span className="text-[#FFD600] font-black text-sm block">리포지셔닝 부트캠프 9기 모집 안내 · 10월 23일(금) 오후 9시 마감 · 선착순 5명</span>
+            <span className="text-[#FFD600] font-black text-sm block">리포지셔닝 부트캠프 {BOOTCAMP_COHORT.label} 모집 안내 · {BOOTCAMP_COHORT.deadlineLabel} · 선착순 {BOOTCAMP_COHORT.capacity}명</span>
             <p className="text-xs text-zinc-300">1회차 컨설팅 만족 불발 시 24시간 이내 전액 환불 보장</p>
           </div>
           <button
@@ -738,7 +738,7 @@ export const FinalConversionSection: React.FC<{
               trackAnalyticsEvent({
                 eventName: 'bootcamp_click',
                 buttonLocation: 'home_bootcamp_cta',
-                bootcampCohort: 9
+                bootcampCohort: BOOTCAMP_COHORT.number
               });
               onTabChange('bootcamp');
             }}

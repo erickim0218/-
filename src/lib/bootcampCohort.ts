@@ -2,8 +2,8 @@
 // 기수가 바뀌면 이 파일만 고치면 홈·팝업·하단 바·상세페이지가 함께 바뀝니다.
 
 export const BOOTCAMP_COHORT = {
-  number: 9,
-  label: '9기',
+  number: 10,
+  label: '10기',
   capacity: 5,
   recruitmentStart: new Date('2026-11-29T00:00:00+09:00').getTime(),
   deadline: new Date('2026-12-11T23:59:59+09:00').getTime(),
