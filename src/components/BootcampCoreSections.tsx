@@ -7,7 +7,7 @@ import strategyPyramidImg from '../assets/images/bootcamp-story/strategy-pyramid
 import aiToolsStrategyImg from '../assets/images/bootcamp-story/ai-tools-strategy.png';
 import beforeAfterImg from '../assets/images/bootcamp-story/before-after-v2.webp';
 import consultingPrivatePreview from '../assets/images/bootcamp-story/one-to-one-consulting-private-preview.gif';
-import brandStrategyCollage from '../assets/images/bootcamp-story/brand-strategy-collage.webp';
+import pixelAnchor from '../assets/images/pixel-anchor.png';
 import { BootcampScheduleCalendar } from './BootcampScheduleCalendar';
 
 export const BootcampCoreSections: React.FC = () => {
@@ -94,9 +94,27 @@ export const BootcampCoreSections: React.FC = () => {
               <p className="mt-9 text-2xl font-black leading-9">저를 만난 순간,<br />당신은 이미 ‘기획자’입니다.</p>
               <p className="mt-4 text-sm font-bold text-zinc-500">기획자 J 드림.</p>
             </div>
-            <figure className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 shadow-[0_18px_45px_rgba(24,24,27,0.10)]">
-              <img src={brandStrategyCollage} alt="브랜드 전략의 다양한 접점을 상징하는 브랜드 아이덴티티 이미지" className="aspect-[3/2] h-auto w-full object-cover" loading="lazy" />
-              <figcaption className="border-t border-zinc-200 bg-white px-4 py-3 text-xs font-bold leading-5 text-zinc-500">상품과 브랜드를 선택하게 만드는 전략적 사고를, 개인의 취업과 이직에 적용합니다.</figcaption>
+            <figure className="overflow-hidden rounded-2xl bg-zinc-950 text-white shadow-[0_18px_45px_rgba(24,24,27,0.18)]">
+              <div className="flex flex-col gap-6 p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black tracking-[0.18em] text-[#FFD600]">BRAND STRATEGIST</span>
+                  <img src={pixelAnchor} alt="" aria-hidden="true" className="h-14 w-14 [image-rendering:pixelated]" />
+                </div>
+                <ul className="space-y-3">
+                  {[
+                    ['광고', '사람들이 기억하는 한 줄을 만듭니다'],
+                    ['브랜딩', '어떤 이미지로 남을지 정합니다'],
+                    ['마케팅', '고객이 고르는 이유를 설계합니다'],
+                    ['사업전략', '시장에서 이길 자리를 찾습니다']
+                  ].map(([title, body]) => (
+                    <li key={title} className="flex items-baseline gap-3 border-t border-zinc-800 pt-3">
+                      <span className="w-16 shrink-0 text-sm font-black text-white">{title}</span>
+                      <span className="text-xs leading-5 text-zinc-400">{body}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <figcaption className="border-t border-zinc-800 px-6 py-4 text-xs font-bold leading-5 text-zinc-400 sm:px-7">이 네 가지 관점을 그대로, 당신의 취업과 이직에 적용합니다.</figcaption>
             </figure>
           </div>
         </div>

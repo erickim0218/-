@@ -11,7 +11,7 @@ import { PublishedResultEvidenceGallery } from './PublishedResultEvidenceGallery
 import { BootcampCoreSections } from './BootcampCoreSections';
 import { BootcampOfferSections } from './BootcampOfferSections';
 import { BootcampTwistShowcase } from './BootcampTwistShowcase';
-import { BOOTCAMP_COHORT, getBootcampStatus } from '../lib/bootcampCohort';
+import { BOOTCAMP_COHORT, getBootcampStatus, fetchCohortConfirmedCount } from '../lib/bootcampCohort';
 
 interface BootcampDetailFlowProps {
   onTabChange?: (tab: string, subTab?: 'resources' | 'persuasion' | 'interview') => void;
@@ -46,8 +46,8 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
 
   const fetchStats = async () => {
     try {
-      const { count, error } = await supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', BOOTCAMP_COHORT.label);
-      if (!error && typeof count === 'number') setConfirmedCount(count);
+      const count = await fetchCohortConfirmedCount();
+      if (typeof count === 'number') setConfirmedCount(count);
     } catch {
       // 조회 실패 시 임의의 모집 숫자를 만들지 않는다.
     }

@@ -38,3 +38,11 @@ export function seatsLabel(status: BootcampStatus): string {
   if (status.confirmed === 0) return `선착순 ${BOOTCAMP_COHORT.capacity}명`;
   return `${status.remaining}자리 남음`;
 }
+
+// 기수 확정 인원. 로그인 여부와 관계없이 숫자만 받아옵니다(DB 함수 get_bootcamp_cohort_count).
+export async function fetchCohortConfirmedCount(): Promise<number | null> {
+  const { supabase } = await import('./supabase');
+  const { data, error } = await supabase.rpc('get_bootcamp_cohort_count', { p_cohort: BOOTCAMP_COHORT.label });
+  if (error || typeof data !== 'number') return null;
+  return data;
+}

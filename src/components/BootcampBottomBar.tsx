@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { fetchSiteFeatures } from '../lib/siteFeatures';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { MemberTier } from '../types';
-import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel } from '../lib/bootcampCohort';
+import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel, fetchCohortConfirmedCount } from '../lib/bootcampCohort';
 
 interface BootcampBottomBarProps {
   currentTab: string;
@@ -31,11 +31,8 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
 
     const refresh = async () => {
       try {
-        const [{ count, error }, features] = await Promise.all([
-          supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', BOOTCAMP_COHORT.label),
-          fetchSiteFeatures()
-        ]);
-        if (!error && typeof count === 'number') setConfirmedCount(count);
+        const [count, features] = await Promise.all([fetchCohortConfirmedCount(), fetchSiteFeatures()]);
+        if (typeof count === 'number') setConfirmedCount(count);
         if (features && typeof features.bootcamp === 'boolean') setIsBootcampEnabled(features.bootcamp);
       } catch {
         // 마지막으로 확인된 모집 현황을 유지합니다.

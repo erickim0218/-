@@ -26,7 +26,8 @@ import {
   DollarSign,
   MessageSquareQuote,
   FolderOpen,
-  Mail
+  Mail,
+  ClipboardList
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { CombinedMember, checkIsPro } from '../../lib/userAccess';
@@ -38,13 +39,14 @@ import { RevenueAdminTab } from './RevenueAdminTab';
 import { ReviewAdminTab } from './ReviewAdminTab';
 import { PracticalResourcesAdmin } from './PracticalResourcesAdmin';
 import { EmailCampaignAdmin } from './EmailCampaignAdmin';
+import { BootcampApplicationsAdminTab } from './BootcampApplicationsAdminTab';
 
 interface AdminViewProps {
   onTabChange: (tab: string) => void;
 }
 
 export const AdminView: React.FC<AdminViewProps> = ({ onTabChange }) => {
-  const [adminActiveTab, setAdminActiveTab] = useState<'members' | 'analytics' | 'revenue' | 'reviews' | 'resources' | 'email'>('members');
+  const [adminActiveTab, setAdminActiveTab] = useState<'members' | 'applications' | 'analytics' | 'revenue' | 'reviews' | 'resources' | 'email'>('members');
   // Guard & Loading State
   const [authStatus, setAuthStatus] = useState<'loading' | 'authorized' | 'unauthorized'>('loading');
   const [currentAdminEmail, setCurrentAdminEmail] = useState<string>('');
@@ -590,6 +592,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onTabChange }) => {
           </button>
           
           <button
+            onClick={() => setAdminActiveTab('applications')}
+            className={`px-5 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer flex items-center gap-2 shrink-0 ${
+              adminActiveTab === 'applications'
+                ? 'bg-[#FFD600] text-zinc-950 shadow-lg shadow-yellow-500/10'
+                : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span>부트캠프 신청서</span>
+          </button>
+
+          <button
             onClick={() => setAdminActiveTab('analytics')}
             className={`px-5 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer flex items-center gap-2 shrink-0 ${
               adminActiveTab === 'analytics'
@@ -650,7 +664,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onTabChange }) => {
           </button>
         </div>
 
-        {adminActiveTab === 'analytics' ? (
+        {adminActiveTab === 'applications' ? (
+          <BootcampApplicationsAdminTab />
+        ) : adminActiveTab === 'analytics' ? (
           <AnalyticsAdminTab />
         ) : adminActiveTab === 'revenue' ? (
           <RevenueAdminTab adminEmail={currentAdminEmail} />

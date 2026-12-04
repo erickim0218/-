@@ -3,7 +3,7 @@ import { ArrowRight, Clock3, X } from 'lucide-react';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { supabase } from '../lib/supabase';
 import { MemberTier } from '../types';
-import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel } from '../lib/bootcampCohort';
+import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel, fetchCohortConfirmedCount } from '../lib/bootcampCohort';
 import bootcampKnightKeyVisual from '../assets/images/bootcamp_knight_keyvisual.webp';
 
 interface BootcampCampaignPopupProps {
@@ -58,7 +58,7 @@ const variants = [
     id: 'bootcamp_popup_4',
     badge: 'AI를 이기는 리포지셔닝 부트캠프',
     title: <>AI는 도구입니다.<br /><span className="text-[#B38F00]">전략은 당신에게서 나옵니다.</span></>,
-    metric: '쓰레드 팔로워 1만 · 부트캠프 만족도 98.6%',
+    metric: 'Threads 팔로워 10,000+ · 부트캠프 만족도 98.6%',
     body: <>혼자서는 보이지 않던 강점을 찾고,<br />서류와 면접에서 통하는 전략으로 바꿉니다.</>,
     cta: '부트캠프 후기 및 상세내용 확인하기'
   },
@@ -151,15 +151,8 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
 
     const fetchConfirmedCount = async () => {
       try {
-        const { count, error } = await supabase
-          .from('user_access')
-          .select('user_id', { count: 'exact', head: true })
-          .eq('membership_tier', 'bootcamp')
-          .eq('bootcamp_cohort', BOOTCAMP_COHORT.label);
-
-        if (!error && count !== null && count !== undefined) {
-          setConfirmedCount(count);
-        }
+        const count = await fetchCohortConfirmedCount();
+        if (typeof count === 'number') setConfirmedCount(count);
       } catch {
         // Keep the last successfully loaded count.
       }
