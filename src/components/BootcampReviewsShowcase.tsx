@@ -258,7 +258,7 @@ export const BootcampReviewsShowcase: React.FC<BootcampReviewsShowcaseProps> = (
           </div>
         )}
 
-        <p className="mt-6 text-xs leading-6 text-zinc-500">평점이 등록된 후기만 평균에 포함합니다. 성과 메시지와 구매 인증 여부가 확인되지 않은 자료는 별도 지표로 합산하지 않습니다.</p>
+        <p className="mt-6 text-xs leading-6 text-zinc-500">후기 평점은 평점을 남긴 후기 기준입니다.</p>
 
       </div>
 

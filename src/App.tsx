@@ -21,6 +21,7 @@ import { MemberTier, UserProfile, Course, PaymentRecord, ManagedUser } from './t
 import { supabase, supabaseApi } from './lib/supabase';
 import { checkIsPro } from './lib/userAccess';
 import { fetchSiteFeatures } from './lib/siteFeatures';
+import { getRouteMeta, SITE_URL } from './lib/routeMeta';
 import { trackAnalyticsEvent } from './lib/analytics';
 import { BootcampCampaignPopup } from './components/BootcampCampaignPopup';
 import { BootcampBottomBar } from './components/BootcampBottomBar';
@@ -74,27 +75,10 @@ function getTabFromPathname(rawPath: string): { tab: string; isUnknown: boolean 
   return { tab: 'home', isUnknown: true };
 }
 
-const DEFAULT_META_TITLE = 'REPOSITION | 스펙은 바꾸지 않습니다. 읽히는 방식을 바꿉니다.';
-const DEFAULT_META_DESCRIPTION =
-  '스펙은 바꾸지 않습니다. 읽히는 방식을 바꿉니다. 브랜딩의 원리로 기업이 선택할 이유를 설계하는 회원제 취업교육 및 리포지셔닝 플랫폼';
-const CONSULTING_META_TITLE = '기획자 J의 1:1 밀착 리포지셔닝 컨설팅 | REPOSITION';
-const CONSULTING_META_DESCRIPTION =
-  '스펙이 부족해서가 아니라 제대로 설명하지 못해서 떨어질 수 있습니다. 60분 1:1 밀착 컨설팅과 개인별 리포지셔닝 리포트, 30일 카톡 방향 피드백으로 기업이 당신을 선택할 이유를 정리합니다.';
-
 function applyRouteSeoMeta(tab: string) {
-  let title = DEFAULT_META_TITLE;
-  let description = DEFAULT_META_DESCRIPTION;
-
-  if (tab === 'consulting') {
-    title = CONSULTING_META_TITLE;
-    description = CONSULTING_META_DESCRIPTION;
-  } else if (tab === 'terms') {
-    title = 'REPOSITION 이용약관';
-  } else if (tab === 'privacy') {
-    title = 'REPOSITION 개인정보처리방침';
-  } else if (tab === 'policy') {
-    title = 'REPOSITION 서비스 운영방침';
-  }
+  const meta = getRouteMeta(tab);
+  const title = meta.title;
+  const description = meta.description;
 
   document.title = title;
 
@@ -110,6 +94,10 @@ function applyRouteSeoMeta(tab: string) {
   if (ogDesc) {
     ogDesc.setAttribute('content', description);
   }
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.setAttribute('href', `${SITE_URL}${meta.path}`);
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+  if (ogUrl) ogUrl.setAttribute('content', `${SITE_URL}${meta.path}`);
 }
 
 export default function App() {
@@ -561,19 +549,6 @@ export default function App() {
                 ...prev,
                 bootcampApplicationStatus: '심사중'
               }));
-              const newPayment: PaymentRecord = {
-                id: `pay-${Date.now()}`,
-                orderNumber: `ORD-${Date.now().toString().slice(-8)}`,
-                userName: userProfile.name || '수강생',
-                userEmail: userProfile.email || 'user@example.com',
-                productType: 'BOOTCAMP',
-                productName: '1:1 리포지셔닝 부트캠프 9기 (프로 플랜)',
-                amount: 1490000,
-                status: '결제완료',
-                paidAt: new Date().toISOString().slice(0, 10),
-                paymentMethod: '카드결제'
-              };
-              setPayments((prev) => [newPayment, ...prev]);
             }}
           />
         );

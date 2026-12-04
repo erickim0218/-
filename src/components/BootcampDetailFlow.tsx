@@ -10,6 +10,7 @@ import { BootcampReviewsShowcase } from './BootcampReviewsShowcase';
 import { PublishedResultEvidenceGallery } from './PublishedResultEvidenceGallery';
 import { BootcampCoreSections } from './BootcampCoreSections';
 import { BootcampOfferSections } from './BootcampOfferSections';
+import { BOOTCAMP_COHORT, getBootcampStatus } from '../lib/bootcampCohort';
 
 interface BootcampDetailFlowProps {
   onTabChange?: (tab: string, subTab?: 'resources' | 'persuasion' | 'interview') => void;
@@ -20,8 +21,9 @@ interface BootcampDetailFlowProps {
 
 type PlanName = '코어' | '프로' | '퍼스트클래스';
 
-const RECRUITMENT_SCHEDULE = '12월 11일(금) 모집 마감';
-const PROGRAM_SCHEDULE = '12월 12일(토)–12월 27일(일) 운영';
+const RECRUITMENT_SCHEDULE = BOOTCAMP_COHORT.deadlineLabel;
+const PROGRAM_SCHEDULE = BOOTCAMP_COHORT.runLabel;
+const KAKAO_URL = 'https://open.kakao.com/o/sEgVEi0h';
 
 export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplicationSubmitted, reviews }) => {
   const [confirmedCount, setConfirmedCount] = useState(0);
@@ -33,6 +35,8 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
   const [applicantTargetJob, setApplicantTargetJob] = useState('');
   const [applicantMotivation, setApplicantMotivation] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const checkFeatures = async () => {
     const features = await fetchSiteFeatures();
@@ -41,7 +45,7 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
 
   const fetchStats = async () => {
     try {
-      const { count, error } = await supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', '9기');
+      const { count, error } = await supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', BOOTCAMP_COHORT.label);
       if (!error && typeof count === 'number') setConfirmedCount(count);
     } catch {
       // 조회 실패 시 임의의 모집 숫자를 만들지 않는다.
@@ -66,10 +70,9 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
     };
   }, []);
 
-  const totalCapacity = 5;
-  const displayCount = Math.min(totalCapacity, Math.max(0, confirmedCount));
-  const remainingSlots = Math.max(0, totalCapacity - displayCount);
-  const isClosed = !isBootcampEnabled || displayCount >= totalCapacity;
+  const status = getBootcampStatus({ enabled: isBootcampEnabled, confirmedCount });
+  const remainingSlots = status.remaining;
+  const isClosed = status.isClosed;
   const reviewSource = reviews?.length ? reviews : BOOTCAMP_REVIEWS;
 
   const handleInquiryClick = (event: React.MouseEvent) => {
@@ -86,14 +89,33 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
     setSelectedPlan(plan);
     setIsSubmitted(false);
     setIsApplyModalOpen(true);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_apply_start', buttonLocation: `pricing_${plan}`, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_apply_start', buttonLocation: `pricing_${plan}`, bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
-  const handleSubmitApplication = (event: React.FormEvent) => {
+  const handleSubmitApplication = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (isClosed) return;
+    if (isClosed || isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError('');
+    let source: string | null = null;
+    try { source = sessionStorage.getItem('reposition_bootcamp_popup_attribution'); } catch {}
+    const { error } = await supabase.from('bootcamp_applications').insert({
+      cohort: BOOTCAMP_COHORT.label,
+      plan: selectedPlan,
+      name: applicantName.trim(),
+      phone: applicantPhone.trim(),
+      target_job: applicantTargetJob.trim(),
+      concern: applicantMotivation.trim(),
+      source
+    });
+    setIsSubmitting(false);
+    if (error) {
+      console.warn('bootcamp application insert failed', error);
+      setSubmitError('신청서를 저장하지 못했습니다. 잠시 후 다시 시도하시거나 카카오톡으로 신청해 주세요.');
+      return;
+    }
     setIsSubmitted(true);
-    void trackAnalyticsEvent({ eventName: 'bootcamp_apply_complete', buttonLocation: `application_${selectedPlan}`, bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'bootcamp_apply_complete', buttonLocation: `application_${selectedPlan}`, bootcampCohort: BOOTCAMP_COHORT.number });
     onApplicationSubmitted?.();
   };
 
@@ -154,14 +176,16 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
               <button type="button" onClick={() => setIsApplyModalOpen(false)} aria-label="신청 창 닫기" className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100"><X className="h-5 w-5" /></button>
             </div>
             {isSubmitted ? (
-              <div className="py-12 text-center"><p className="text-2xl font-black">신청이 접수되었습니다.</p><p className="mt-3 text-sm leading-6 text-zinc-600">확인 후 안내드리겠습니다.</p><button type="button" onClick={() => setIsApplyModalOpen(false)} className="mt-7 min-h-12 rounded-xl bg-zinc-950 px-7 text-sm font-black text-white">확인</button></div>
+              <div className="py-12 text-center"><p className="text-2xl font-black">신청이 접수되었습니다.</p><p className="mt-3 text-sm leading-6 text-zinc-600">기획자J가 확인 후 남겨주신 연락처로 24시간 안에 안내드립니다.<br />바로 이야기 나누고 싶다면 카카오톡으로도 편하게 연락 주세요.</p><a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center rounded-xl border border-zinc-300 px-6 text-sm font-black text-zinc-900">카카오톡으로 바로 문의하기</a><button type="button" onClick={() => setIsApplyModalOpen(false)} className="mt-7 min-h-12 rounded-xl bg-zinc-950 px-7 text-sm font-black text-white">확인</button></div>
             ) : (
               <form onSubmit={handleSubmitApplication} className="mt-7 space-y-4">
                 <label className="block text-sm font-black">이름<input required value={applicantName} onChange={(event) => setApplicantName(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-zinc-300 px-4 font-medium outline-none focus:border-amber-500" /></label>
                 <label className="block text-sm font-black">연락처<input required inputMode="tel" value={applicantPhone} onChange={(event) => setApplicantPhone(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-zinc-300 px-4 font-medium outline-none focus:border-amber-500" /></label>
                 <label className="block text-sm font-black">목표 직무<input required value={applicantTargetJob} onChange={(event) => setApplicantTargetJob(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-zinc-300 px-4 font-medium outline-none focus:border-amber-500" /></label>
                 <label className="block text-sm font-black">현재 가장 큰 고민<textarea required rows={4} value={applicantMotivation} onChange={(event) => setApplicantMotivation(event.target.value)} className="mt-2 w-full rounded-xl border border-zinc-300 p-4 font-medium outline-none focus:border-amber-500" /></label>
-                <button type="submit" className="min-h-14 w-full rounded-xl bg-[#FFD600] text-base font-black text-zinc-950">{selectedPlan} 플랜 신청하기</button>
+                {submitError && (<p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm font-bold leading-6 text-rose-700">{submitError} <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className="underline">카카오톡으로 신청하기</a></p>)}
+                <button type="submit" disabled={isSubmitting} className="min-h-14 w-full rounded-xl bg-[#FFD600] text-base font-black text-zinc-950 disabled:opacity-60">{isSubmitting ? '접수 중…' : `${selectedPlan} 플랜 신청하기`}</button>
+                <p className="text-center text-xs leading-5 text-zinc-500">신청은 결제가 아닙니다. 확인 후 일정과 결제 방법을 안내드립니다.<br />1회차 컨설팅 후 방향이 맞지 않으면 24시간 이내 전액 환불을 요청할 수 있습니다.</p>
               </form>
             )}
           </div>

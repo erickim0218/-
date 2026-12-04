@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({ onTabChange, siteFeatures, isAdm
   const practicalTooltipId = useId();
 
   return (
-    <footer className="bg-[#09090B] text-zinc-400 border-t border-[#1F1F24] pt-12 pb-12">
+    <footer className="bg-[#09090B] text-zinc-400 border-t border-[#1F1F24] pt-12 pb-32 sm:pb-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#1F1F24]">
           

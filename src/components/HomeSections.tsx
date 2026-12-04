@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect } from 'react';
+import { isBootcampDeadlinePassed, BOOTCAMP_COHORT } from '../lib/bootcampCohort';
 import {
   Sparkles,
   ArrowRight,
@@ -19,15 +20,12 @@ interface HomeSectionsProps {
   siteFeatures?: Record<string, boolean>;
 }
 
-const isBootcampRecruitmentExpired = () =>
-  Date.now() >= new Date('2026-10-23T21:00:00+09:00').getTime();
+const isBootcampRecruitmentExpired = () => isBootcampDeadlinePassed();
 
 /* 1. Hero Section - Ultra Clean & Direct */
 export const HeroSection: React.FC<HomeSectionsProps> = ({ onTabChange, siteFeatures }) => {
   const [isClassEnabled, setIsClassEnabled] = useState<boolean>(false);
   const [isBootcampEnabled, setIsBootcampEnabled] = useState<boolean>(true);
-  const [showClassTooltip, setShowClassTooltip] = useState<boolean>(false);
-  const classTooltipId = useId();
 
   useEffect(() => {
     if (siteFeatures) {
@@ -75,51 +73,6 @@ export const HeroSection: React.FC<HomeSectionsProps> = ({ onTabChange, siteFeat
 
         {/* Primary Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-          {!isClassEnabled ? (
-            <div
-              className="relative w-full sm:w-auto cursor-not-allowed"
-              onMouseEnter={() => setShowClassTooltip(true)}
-              onMouseLeave={() => setShowClassTooltip(false)}
-              onFocus={() => setShowClassTooltip(true)}
-              onBlur={() => setShowClassTooltip(false)}
-              tabIndex={0}
-              aria-describedby={showClassTooltip ? classTooltipId : undefined}
-            >
-              <button
-                type="button"
-                disabled
-                className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-zinc-800/90 text-zinc-400 border border-zinc-700/80 font-black text-sm sm:text-base rounded-xl flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
-              >
-                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-500 shrink-0" />
-                <span className="hidden sm:inline">리포지셔닝 클래스 수강하기</span>
-                <span className="sm:hidden">리포지셔닝 클래스</span>
-                <span className="px-2 py-0.5 text-[11px] sm:text-xs font-bold bg-[#18181B] text-amber-200/90 border border-amber-500/30 rounded shrink-0">
-                  준비 중
-                </span>
-              </button>
-
-              {showClassTooltip && (
-                <div
-                  id={classTooltipId}
-                  role="tooltip"
-                  className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 bg-zinc-900/95 text-zinc-100 text-xs font-medium rounded-xl border border-zinc-700/80 shadow-2xl whitespace-nowrap pointer-events-none animate-fade-in backdrop-blur-md"
-                >
-                  리포지셔닝 클래스를 준비하고 있습니다. 곧 공개됩니다.
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-zinc-900" />
-                </div>
-              )}
-            </div>
-          ) : (
-            <button
-              onClick={() => onTabChange('classes')}
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-[#FFD600] hover:bg-[#ffe033] text-[#09090B] font-black text-sm sm:text-base rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Sparkles className="w-5 h-5 shrink-0" />
-              <span className="hidden sm:inline">리포지셔닝 클래스 수강하기</span>
-              <span className="sm:hidden">리포지셔닝 클래스</span>
-            </button>
-          )}
-
           <button
             onClick={() => {
               trackAnalyticsEvent({
@@ -132,9 +85,29 @@ export const HeroSection: React.FC<HomeSectionsProps> = ({ onTabChange, siteFeat
             className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-[#FFD600] hover:bg-[#ffe033] text-[#09090B] font-black text-sm sm:text-base rounded-xl transition flex items-center justify-center gap-2 shadow-lg cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#09090B] shrink-0" />
-            <span>{isBootcampOpen ? '부트캠프 9기 신청하기' : '모집 마감 (다음 기수 예약)'}</span>
+            <span>{isBootcampOpen ? `부트캠프 ${BOOTCAMP_COHORT.label} 보기 · ${BOOTCAMP_COHORT.deadlineShort}` : '다음 기수 예약 문의하기'}</span>
             <ArrowRight className="w-4 h-4 text-[#09090B] shrink-0" />
           </button>
+          {isClassEnabled ? (
+            <button
+              onClick={() => onTabChange('classes')}
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 border border-zinc-600 hover:border-[#FFD600] text-white font-black text-sm sm:text-base rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="w-5 h-5 shrink-0" />
+              <span>리포지셔닝 클래스 수강하기</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                trackAnalyticsEvent({ eventName: 'bootcamp_click', buttonLocation: 'home_free_resources_cta', bootcampCohort: BOOTCAMP_COHORT.number });
+                onTabChange('practical');
+              }}
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 border border-zinc-600 hover:border-[#FFD600] text-white font-black text-sm sm:text-base rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>무료 자료 3종 받기</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+          )}
         </div>
 
         {/* Stats */}
@@ -727,8 +700,6 @@ export const FinalConversionSection: React.FC<{
 }> = ({ onTabChange, siteFeatures }) => {
   const [isClassEnabled, setIsClassEnabled] = useState<boolean>(false);
   const [isBootcampEnabled, setIsBootcampEnabled] = useState<boolean>(true);
-  const [showClassTooltip, setShowClassTooltip] = useState<boolean>(false);
-  const classTooltipId = useId();
 
   useEffect(() => {
     if (siteFeatures) {
@@ -757,54 +728,11 @@ export const FinalConversionSection: React.FC<{
             <span className="text-[#FFD600]">아직 선택받을 이유로 읽히지 않았을 뿐입니다.</span>
           </h2>
           <p className="text-xs sm:text-base text-zinc-400 max-w-xl mx-auto">
-            지금 클래스와 실전활용 워크북으로 나만의 경쟁력을 완성해보세요.
+            3주 부트캠프로 끝까지 함께하거나, 무료 자료로 먼저 시작해보세요.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2">
-          {!isClassEnabled ? (
-            <div
-              className="relative w-full sm:w-auto cursor-not-allowed"
-              onMouseEnter={() => setShowClassTooltip(true)}
-              onMouseLeave={() => setShowClassTooltip(false)}
-              onFocus={() => setShowClassTooltip(true)}
-              onBlur={() => setShowClassTooltip(false)}
-              tabIndex={0}
-              aria-describedby={showClassTooltip ? classTooltipId : undefined}
-            >
-              <button
-                type="button"
-                disabled
-                className="w-full sm:w-auto px-8 py-4 bg-zinc-800/90 text-zinc-400 border border-zinc-700/80 font-black text-base rounded-xl flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
-              >
-                <Sparkles className="w-5 h-5 text-zinc-500" />
-                <span>리포지셔닝 클래스 수강하기</span>
-                <span className="px-2 py-0.5 text-xs font-bold bg-[#18181B] text-amber-200/90 border border-amber-500/30 rounded">
-                  오픈 준비 중
-                </span>
-              </button>
-
-              {showClassTooltip && (
-                <div
-                  id={classTooltipId}
-                  role="tooltip"
-                  className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 bg-zinc-900/95 text-zinc-100 text-xs font-medium rounded-xl border border-zinc-700/80 shadow-2xl whitespace-nowrap pointer-events-none animate-fade-in backdrop-blur-md"
-                >
-                  리포지셔닝 클래스를 준비하고 있습니다. 곧 공개됩니다.
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-zinc-900" />
-                </div>
-              )}
-            </div>
-          ) : (
-            <button
-              onClick={() => onTabChange('classes')}
-              className="px-8 py-4 bg-[#FFD600] hover:bg-[#ffe033] text-[#09090B] font-black text-base rounded-xl transition flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-5 h-5" />
-              리포지셔닝 클래스 수강하기
-            </button>
-          )}
-
           <button
             onClick={() => {
               trackAnalyticsEvent({
@@ -817,8 +745,15 @@ export const FinalConversionSection: React.FC<{
             className="w-full sm:w-auto px-8 py-4 bg-[#FFD600] hover:bg-[#ffe033] text-[#09090B] font-black text-base rounded-xl transition flex items-center justify-center gap-2 shadow-lg cursor-pointer"
           >
             <Sparkles className="w-5 h-5 text-[#09090B] shrink-0" />
-            <span>{isBootcampOpen ? '부트캠프 9기 신청하기' : '모집 마감 (다음 기수 예약)'}</span>
+            <span>{isBootcampOpen ? `부트캠프 ${BOOTCAMP_COHORT.label} 보기 · ${BOOTCAMP_COHORT.deadlineShort}` : '다음 기수 예약 문의하기'}</span>
             <ArrowRight className="w-5 h-5 text-[#09090B] shrink-0" />
+          </button>
+          <button
+            onClick={() => onTabChange(isClassEnabled ? 'classes' : 'practical')}
+            className="w-full sm:w-auto px-8 py-4 border border-zinc-600 hover:border-[#FFD600] text-white font-black text-base rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>{isClassEnabled ? '리포지셔닝 클래스 수강하기' : '무료 자료 3종 받기'}</span>
+            <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </div>
       </div>

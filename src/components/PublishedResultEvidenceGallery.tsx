@@ -11,6 +11,15 @@ const VERIFIED_BEFORE: Record<string, string> = {
   'review-11': '이력서 열람과 면접 제안이 적었던 이직 준비'
 };
 
+// 관리자 검수용 메모("…확인되지 않았습니다", "…별도 확인이 필요합니다")는 방문자에게 보이지 않게 합니다.
+// 결과의 확인 수준은 카테고리 배지(최종 합격 / 최종 면접 통과 / 서류 합격)가 이미 보여줍니다.
+const INTERNAL_NOTE = /(확인되지 않았습니다|확인되지 않습니다|별도 확인이 필요합니다|수치는 확인되지)/;
+const publicSummary = (summary: string) =>
+  summary
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => sentence.trim() && !INTERNAL_NOTE.test(sentence))
+    .join(' ');
+
 function evidenceVisibility(index: number, expanded: boolean) {
   if (expanded || index < 6) return 'block';
   return 'hidden';
@@ -109,7 +118,7 @@ export function PublishedResultEvidenceGallery() {
             <h3 className="mt-4 text-2xl font-black leading-9 text-white sm:text-4xl sm:leading-tight">{featured.headline}</h3>
             <p className="mt-5 border-l-2 border-[#FFD600] pl-4 text-base font-bold leading-7 text-zinc-200">“{featured.quote}”</p>
             {VERIFIED_BEFORE[featured.case_key] && <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4"><p className="text-[11px] font-black text-zinc-500">수강 전 고민</p><p className="mt-2 text-sm leading-6 text-zinc-300">{VERIFIED_BEFORE[featured.case_key]}</p></div>}
-            <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4"><p className="text-[11px] font-black text-[#FFD600]">확인된 변화</p><p className="mt-2 text-sm leading-6 text-zinc-300">{featured.summary}</p></div>
+            <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4"><p className="text-[11px] font-black text-[#FFD600]">확인된 변화</p><p className="mt-2 text-sm leading-6 text-zinc-300">{publicSummary(featured.summary)}</p></div>
             <p className="mt-5 flex items-center gap-2 text-xs font-bold leading-5 text-zinc-500"><Images className="h-4 w-4" />{featured.evidence_type} · 개인정보 제거 원본 {featured.image_urls?.length || featured.image_paths.length}장</p>
           </div>
         </button>
@@ -125,7 +134,7 @@ export function PublishedResultEvidenceGallery() {
                 <h3 className="mt-3 text-base font-black leading-6 text-white sm:text-lg sm:leading-7">{item.headline}</h3>
                 <p className="mt-3 text-sm font-bold leading-6 text-zinc-300">“{item.quote}”</p>
                 {VERIFIED_BEFORE[item.case_key] && <p className="mt-4 text-xs leading-5 text-zinc-500"><strong className="text-zinc-400">수강 전</strong> · {VERIFIED_BEFORE[item.case_key]}</p>}
-                <p className="mt-2 line-clamp-3 text-xs leading-5 text-zinc-500"><strong className="text-zinc-400">변화</strong> · {item.summary}</p>
+                <p className="mt-2 line-clamp-3 text-xs leading-5 text-zinc-500"><strong className="text-zinc-400">변화</strong> · {publicSummary(item.summary)}</p>
                 <p className="mt-4 border-t border-zinc-800 pt-4 text-[11px] font-bold leading-5 text-zinc-500">{item.evidence_type} · 원본 확대</p>
               </div>
             </button>
@@ -133,7 +142,7 @@ export function PublishedResultEvidenceGallery() {
         </div>
 
         {rest.length > 4 && <div className="mt-7 text-center"><button type="button" onClick={() => { setExpanded((value) => !value); void trackAnalyticsEvent({ eventName: 'bootcamp_reviews_more_click', buttonLocation: 'real_results', bootcampCohort: 9 }); }} className="min-h-12 rounded-xl border border-zinc-700 px-6 text-sm font-black text-white transition hover:border-[#FFD600]">{expanded ? '후기 접기' : '실제 후기 더 보기'}</button></div>}
-        <p className="mt-6 text-center text-xs leading-6 text-zinc-500">실제 전달받은 개별 사례이며 개인에 따라 결과는 달라질 수 있습니다. 이미지 수는 수강생 수나 합격률을 의미하지 않습니다.</p>
+        <p className="mt-6 text-center text-xs leading-6 text-zinc-500">수강생이 직접 보내준 실제 사례입니다. 개인에 따라 결과는 달라질 수 있습니다.</p>
       </div>
 
       {selected && <div className="fixed inset-0 z-[75] flex items-end justify-center bg-black/90 backdrop-blur-sm sm:items-center sm:p-5" onClick={(event) => event.target === event.currentTarget && setSelectedIndex(null)}>
@@ -148,7 +157,7 @@ export function PublishedResultEvidenceGallery() {
           </div>}
           <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-zinc-500"><span>후기 {(selectedIndex || 0) + 1}/{items.length}</span><span>이미지 {imageIndex + 1}/{Math.max(1, activeImages.length)}</span></div>
           <p className="mt-5 whitespace-pre-line border-l-2 border-[#FFD600] pl-4 text-base font-bold leading-7 text-zinc-200">“{selected.quote}”{selected.quote2 ? `\n“${selected.quote2}”` : ''}</p>
-          <p className="mt-4 text-sm leading-7 text-zinc-400">확인된 변화 · {selected.summary}</p>
+          <p className="mt-4 text-sm leading-7 text-zinc-400">확인된 변화 · {publicSummary(selected.summary)}</p>
           <p className="mt-3 text-xs leading-6 text-zinc-500">{selected.evidence_type} · {selected.source}</p>
         </article>
       </div>}

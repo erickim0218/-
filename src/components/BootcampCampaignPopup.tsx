@@ -3,6 +3,7 @@ import { ArrowRight, Clock3, X } from 'lucide-react';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { supabase } from '../lib/supabase';
 import { MemberTier } from '../types';
+import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel } from '../lib/bootcampCohort';
 import bootcampKnightKeyVisual from '../assets/images/bootcamp_knight_keyvisual.webp';
 
 interface BootcampCampaignPopupProps {
@@ -15,9 +16,11 @@ interface BootcampCampaignPopupProps {
 const HIDE_UNTIL_KEY = 'reposition_bootcamp_popup_hide_until';
 const VARIANT_INDEX_KEY = 'reposition_bootcamp_popup_variant_index';
 const SIX_HOURS = 6 * 60 * 60 * 1000;
-const BOOTCAMP_RECRUITMENT_START = new Date('2026-11-29T00:00:00+09:00').getTime();
-const BOOTCAMP_DEADLINE = new Date('2026-12-11T23:59:59+09:00').getTime();
-const BOOTCAMP_CAPACITY = 5;
+const BOOTCAMP_RECRUITMENT_START = BOOTCAMP_COHORT.recruitmentStart;
+const BOOTCAMP_DEADLINE = BOOTCAMP_COHORT.deadline;
+const BOOTCAMP_CAPACITY = BOOTCAMP_COHORT.capacity;
+const SESSION_SHOWN_KEY = 'reposition_bootcamp_popup_shown_session';
+const DWELL_MS = 25_000;
 
 function getRemainingTime(now: number) {
   const difference = Math.max(0, BOOTCAMP_DEADLINE - now);
@@ -89,6 +92,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
   const isExpired = now >= BOOTCAMP_DEADLINE;
   const isFull = displayCount >= BOOTCAMP_CAPACITY;
   const isClosed = isExpired || isFull;
+  const seatStatus = getBootcampStatus({ enabled: true, confirmedCount, now });
   const isRecruitmentPeriod = now >= BOOTCAMP_RECRUITMENT_START && now < BOOTCAMP_DEADLINE;
   const canShowCampaign = isRecruitmentPeriod && !isFull && viewerIsBootcampMember === false;
   const countdownText = isExpired
@@ -151,7 +155,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
           .from('user_access')
           .select('user_id', { count: 'exact', head: true })
           .eq('membership_tier', 'bootcamp')
-          .eq('bootcamp_cohort', '9기');
+          .eq('bootcamp_cohort', BOOTCAMP_COHORT.label);
 
         if (!error && count !== null && count !== undefined) {
           setConfirmedCount(count);
@@ -190,12 +194,29 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
       setVariantIndex(nextIndex);
       localStorage.setItem(VARIANT_INDEX_KEY, String(nextIndex));
 
-      const timer = window.setTimeout(() => setIsOpen(true), 700);
-      return () => window.clearTimeout(timer);
-    } catch {
-      const timer = window.setTimeout(() => setIsOpen(true), 700);
-      return () => window.clearTimeout(timer);
-    }
+    } catch {}
+
+    // 첫 화면을 가리지 않습니다. 페이지를 어느 정도 읽었거나(스크롤 1.5화면)
+    // 25초 머문 뒤, 한 세션에 한 번만 띄웁니다.
+    try {
+      if (sessionStorage.getItem(SESSION_SHOWN_KEY)) return;
+    } catch {}
+    let opened = false;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      try { sessionStorage.setItem(SESSION_SHOWN_KEY, '1'); } catch {}
+      setIsOpen(true);
+    };
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 1.5) open();
+    };
+    const timer = window.setTimeout(open, DWELL_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [currentTab, enabled, isEligiblePage, canShowCampaign]);
 
   useEffect(() => {
@@ -203,7 +224,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
     void trackAnalyticsEvent({
       eventName: 'bootcamp_popup_view',
       buttonLocation: variant.id,
-      bootcampCohort: 9
+      bootcampCohort: BOOTCAMP_COHORT.number
     });
 
     const originalOverflow = document.body.style.overflow;
@@ -218,7 +239,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
     void trackAnalyticsEvent({
       eventName: 'bootcamp_popup_close',
       buttonLocation: variant.id,
-      bootcampCohort: 9
+      bootcampCohort: BOOTCAMP_COHORT.number
     });
   };
 
@@ -230,7 +251,7 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
     void trackAnalyticsEvent({
       eventName: 'bootcamp_popup_snooze',
       buttonLocation: variant.id,
-      bootcampCohort: 9
+      bootcampCohort: BOOTCAMP_COHORT.number
     });
   };
 
@@ -240,8 +261,8 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
     } catch {}
     setIsOpen(false);
     void Promise.all([
-      trackAnalyticsEvent({ eventName: 'bootcamp_popup_click', buttonLocation: variant.id, bootcampCohort: 9 }),
-      trackAnalyticsEvent({ eventName: 'bootcamp_click', buttonLocation: variant.id, bootcampCohort: 9 })
+      trackAnalyticsEvent({ eventName: 'bootcamp_popup_click', buttonLocation: variant.id, bootcampCohort: BOOTCAMP_COHORT.number }),
+      trackAnalyticsEvent({ eventName: 'bootcamp_click', buttonLocation: variant.id, bootcampCohort: BOOTCAMP_COHORT.number })
     ]);
     onTabChange('bootcamp');
   };
@@ -316,13 +337,13 @@ export const BootcampCampaignPopup: React.FC<BootcampCampaignPopupProps> = ({
               <p className="text-[9px] font-bold text-zinc-500">12월 11일 금요일 모집 마감</p>
               <p className="mt-0.5 font-mono text-xs font-black text-black">{countdownText}</p>
               <p className="mt-0.5 text-[9px] font-bold text-zinc-500">
-                현재 {displayCount}/{BOOTCAMP_CAPACITY}명 · 잔여 {remainingSlots}명
+                {seatsLabel(seatStatus)} · {BOOTCAMP_COHORT.deadlineShort}
               </p>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between gap-3 border-b border-black/10 pb-3 text-[10px] font-bold sm:hidden">
             <span className="font-mono font-black text-black">{countdownText}</span>
-            <span className="text-zinc-500">현재 {displayCount}/{BOOTCAMP_CAPACITY}명 · 잔여 {remainingSlots}명</span>
+            <span className="text-zinc-500">{seatsLabel(seatStatus)} · {BOOTCAMP_COHORT.deadlineShort}</span>
           </div>
           <h2 className="mt-5 pr-5 text-[28px] font-black leading-[1.2] tracking-[-0.04em] text-[#111114] sm:text-[38px]">
             {variant.title}

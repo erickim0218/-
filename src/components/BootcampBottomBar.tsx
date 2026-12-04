@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { fetchSiteFeatures } from '../lib/siteFeatures';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { MemberTier } from '../types';
+import { BOOTCAMP_COHORT, getBootcampStatus, seatsLabel } from '../lib/bootcampCohort';
 
 interface BootcampBottomBarProps {
   currentTab: string;
@@ -12,8 +13,6 @@ interface BootcampBottomBarProps {
   onTabChange: (tab: string, subTab?: 'resources' | 'persuasion' | 'interview') => void;
 }
 
-const CAPACITY = 5;
-const DEADLINE = new Date('2026-12-11T23:59:59+09:00').getTime();
 const KAKAO_CONSULTING_URL = 'https://open.kakao.com/o/sEgVEi0h';
 
 export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
@@ -33,7 +32,7 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
     const refresh = async () => {
       try {
         const [{ count, error }, features] = await Promise.all([
-          supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', '9기'),
+          supabase.from('user_access').select('user_id', { count: 'exact', head: true }).eq('membership_tier', 'bootcamp').eq('bootcamp_cohort', BOOTCAMP_COHORT.label),
           fetchSiteFeatures()
         ]);
         if (!error && typeof count === 'number') setConfirmedCount(count);
@@ -78,12 +77,11 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
     (currentTab === 'bootcamp' && isHeroVisible);
   if (shouldHide) return null;
 
-  const displayCount = Math.min(CAPACITY, Math.max(0, confirmedCount));
-  const remainingSpots = Math.max(0, CAPACITY - displayCount);
-  const isClosed = !isBootcampEnabled || now >= DEADLINE || displayCount >= CAPACITY;
+  const status = getBootcampStatus({ enabled: isBootcampEnabled, confirmedCount, now });
+  const isClosed = status.isClosed;
 
   const trackConsultingClick = () => {
-    void trackAnalyticsEvent({ eventName: 'inquiry_click', buttonLocation: 'bottom_fixed_inquiry', bootcampCohort: 9 });
+    void trackAnalyticsEvent({ eventName: 'inquiry_click', buttonLocation: 'bottom_fixed_inquiry', bootcampCohort: BOOTCAMP_COHORT.number });
   };
 
   const openSchedule = () => {
@@ -107,9 +105,9 @@ export const BootcampBottomBar: React.FC<BootcampBottomBarProps> = ({
           </span>
           <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:block">
             <p className="truncate text-[11px] font-bold text-zinc-300 sm:text-sm">
-              {isClosed ? '현재 모집 마감' : <>실시간 모집 <strong className="text-[#FFD600]">{displayCount}/{CAPACITY}명</strong> · 잔여 {remainingSpots}자리</>}
+              {isClosed ? '현재 모집 마감 · 다음 기수 예약 가능' : <>{BOOTCAMP_COHORT.label} 모집 중 · <strong className="text-[#FFD600]">{seatsLabel(status)}</strong></>}
             </p>
-            <p className="shrink-0 text-[10px] font-bold text-zinc-500 sm:mt-0.5 sm:text-xs">12.11 마감 · 12.12–27 운영</p>
+            <p className="shrink-0 text-[10px] font-bold text-zinc-500 sm:mt-0.5 sm:text-xs">{BOOTCAMP_COHORT.deadlineShort}</p>
           </div>
         </div>
 
