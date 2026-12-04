@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Check, ChevronDown, ShieldCheck } from 'lucide-react';
 import { trackAnalyticsEvent } from '../lib/analytics';
+import { BOOTCAMP_COHORT } from '../lib/bootcampCohort';
 
 type PlanName = '코어' | '프로' | '퍼스트클래스';
 
@@ -9,6 +10,7 @@ interface Props {
   remainingSlots: number;
   onInquiry: (event: React.MouseEvent) => void;
   onOpenPlan: (plan: PlanName) => void;
+  afterPricing?: React.ReactNode;
 }
 
 const plans: Array<{ name: PlanName; price: string; note: string; featured?: boolean; benefits: string[] }> = [
@@ -40,7 +42,7 @@ const faqItems = [
   ['프로그램이 저와 맞지 않는다면 어떻게 하나요?', '1회차 컨설팅 후 방향이 맞지 않는다고 판단되면 24시간 이내에 전액 환불을 요청할 수 있습니다. 세부 적용 조건은 기존 환불 정책에 따릅니다.']
 ];
 
-export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlots, onInquiry, onOpenPlan }) => {
+export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlots, onInquiry, onOpenPlan, afterPricing }) => {
   const pricingRef = useRef<HTMLElement | null>(null);
   const trackedRef = useRef(false);
 
@@ -50,7 +52,7 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !trackedRef.current) {
         trackedRef.current = true;
-        void trackAnalyticsEvent({ eventName: 'bootcamp_pricing_view', buttonLocation: 'pricing_section', bootcampCohort: 9 });
+        void trackAnalyticsEvent({ eventName: 'bootcamp_pricing_view', buttonLocation: 'pricing_section', bootcampCohort: BOOTCAMP_COHORT.number });
       }
     }, { threshold: 0.3 });
     observer.observe(node);
@@ -77,7 +79,29 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
             ].map(([title, detail], index) => <div key={title} className={`rounded-xl border border-zinc-200 bg-zinc-50 p-4 ${index === 4 ? 'col-span-2 lg:col-span-1' : ''}`}><p className="text-sm font-black">{title}</p><p className="mt-2 text-xs font-bold leading-5 text-zinc-500">{detail}</p></div>)}
           </div>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <div className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 sm:p-7">
+              <p className="text-sm font-black text-amber-700">따로 받으면 얼마일까요?</p>
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex items-baseline justify-between gap-4"><dt className="font-bold text-zinc-600">기획자J 1:1 컨설팅 3회 (단독 신청 시 회당 15만원부터)</dt><dd className="shrink-0 font-black">450,000원</dd></div>
+                <div className="flex items-baseline justify-between gap-4"><dt className="font-bold text-zinc-600">REPOSITION PRO 강의·템플릿 30일</dt><dd className="shrink-0 font-black">100,000원</dd></div>
+                <div className="flex items-baseline justify-between gap-4 border-t border-zinc-200 pt-3"><dt className="font-black text-zinc-800">합계</dt><dd className="shrink-0 font-black text-zinc-400 line-through">550,000원</dd></div>
+              </dl>
+              <div className="mt-5 rounded-xl bg-zinc-950 p-4 text-white">
+                <p className="text-sm font-bold text-zinc-300">프로 플랜</p>
+                <p className="mt-1 text-2xl font-black text-[#FFD600]">390,000원</p>
+                <p className="mt-2 text-xs leading-5 text-zinc-400">위 구성에 3주 라이브 전략 특강, 자기소개서 정밀 피드백 3회, 운영 기간 카카오톡 피드백까지 포함됩니다.</p>
+              </div>
+            </div>
+            <figure className="flex flex-col justify-center rounded-2xl border border-[#E0B900] bg-[#FFFBE8] p-5 sm:p-7">
+              <p className="text-xs font-black text-amber-700">종합대행사 최종합격 · 퍼스트클래스 수강생</p>
+              <blockquote className="mt-3 text-lg font-black leading-8 text-zinc-950 [word-break:keep-all]">“자신감 깎여있던 저의 강점을 찾아주셔서 원하던 종대사 합격했습니다!”</blockquote>
+              <p className="mt-3 text-sm leading-7 text-zinc-700">“저는 젤 비싼 걸로 진행했습니다, 절대 안아까운 돈이라고 자신있게 추천드립니다.”</p>
+              <figcaption className="mt-4 text-xs font-bold text-zinc-500">tjd******* · 2026-06-19 후기 원문</figcaption>
+            </figure>
+          </div>
+
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {plans.map((plan) => (
               <article key={plan.name} className={`relative flex flex-col rounded-2xl border p-6 sm:p-7 ${plan.featured ? 'border-[#E0B900] bg-[#FFFBE8] shadow-[0_18px_50px_rgba(180,145,0,0.12)]' : 'border-zinc-200 bg-white'}`}>
                 {plan.featured && <span className="absolute right-5 top-0 -translate-y-1/2 rounded-full bg-zinc-950 px-3 py-1 text-xs font-black text-[#FFD600]">가장 많이 선택하는 구성</span>}
@@ -106,11 +130,13 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
           {!isClosed && (
             <div className="mt-5 text-center">
               <p className="text-sm font-black text-zinc-700">현재 모집 중 · 잔여 {remainingSlots}자리</p>
-              <p className="mt-1 text-xs font-bold text-zinc-500">12월 11일(금) 모집 마감 · 12월 12일(토)–27일(일) 운영</p>
+              <p className="mt-1 text-xs font-bold text-zinc-500">{BOOTCAMP_COHORT.deadlineLabel} · {BOOTCAMP_COHORT.runLabel}</p>
             </div>
           )}
         </div>
       </section>
+
+      {afterPricing}
 
       <section id="faq" className="scroll-mt-28 border-t border-zinc-800 bg-[#0B0B0E] px-4 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-4xl">
@@ -121,7 +147,7 @@ export const BootcampOfferSections: React.FC<Props> = ({ isClosed, remainingSlot
           <div className="mt-10 divide-y divide-zinc-800 border-y border-zinc-800">
             {faqItems.map(([question, answer], index) => (
               <details key={question} className="group" onToggle={(event) => {
-                if (event.currentTarget.open) void trackAnalyticsEvent({ eventName: 'bootcamp_faq_open', buttonLocation: `faq_${index + 1}`, bootcampCohort: 9 });
+                if (event.currentTarget.open) void trackAnalyticsEvent({ eventName: 'bootcamp_faq_open', buttonLocation: `faq_${index + 1}`, bootcampCohort: BOOTCAMP_COHORT.number });
               }}>
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-black text-white [&::-webkit-details-marker]:hidden">
                   <span>Q. {question}</span><ChevronDown className="h-5 w-5 shrink-0 text-zinc-500 transition group-open:rotate-180" />

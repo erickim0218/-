@@ -10,6 +10,7 @@ import { BootcampReviewsShowcase } from './BootcampReviewsShowcase';
 import { PublishedResultEvidenceGallery } from './PublishedResultEvidenceGallery';
 import { BootcampCoreSections } from './BootcampCoreSections';
 import { BootcampOfferSections } from './BootcampOfferSections';
+import { BootcampTopProof } from './BootcampTopProof';
 import { BOOTCAMP_COHORT, getBootcampStatus } from '../lib/bootcampCohort';
 
 interface BootcampDetailFlowProps {
@@ -141,9 +142,10 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
               <div className="sm:mr-auto">
                 <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-black ${isClosed ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'}`}>{isClosed ? '현재 모집 마감' : `현재 모집 중 · 잔여 ${remainingSlots}자리`}</span>
                 <p className="mt-2 text-xs font-bold leading-5 text-zinc-400 sm:text-sm">{RECRUITMENT_SCHEDULE}<span className="mx-2 text-zinc-700">·</span>{PROGRAM_SCHEDULE}</p>
+                <p className="mt-2 text-xs font-bold leading-5 text-zinc-300 sm:text-sm"><span className="text-[#FFD600]">★ 5.0</span> 후기 평점<span className="mx-2 text-zinc-700">·</span>누적 수강생 2,400+<span className="mx-2 text-zinc-700">·</span>{BOOTCAMP_COHORT.priceFrom}</p>
               </div>
-              <a href="https://open.kakao.com/o/sEgVEi0h" target="_blank" rel="noopener noreferrer" onClick={handleInquiryClick} className="flex min-h-12 items-center justify-center rounded-xl bg-[#FFD600] px-6 text-sm font-black text-zinc-950">부트캠프 상담 신청하기</a>
-              <button type="button" onClick={scrollToPricing} className="min-h-12 rounded-xl border border-zinc-700 px-5 text-sm font-black text-white">프로그램과 수강료 보기</button>
+              <button type="button" onClick={scrollToPricing} className="min-h-12 rounded-xl bg-[#FFD600] px-6 text-sm font-black text-zinc-950">{isClosed ? '프로그램과 수강료 보기' : '수강료 보고 신청하기'}</button>
+              <a href="https://open.kakao.com/o/sEgVEi0h" target="_blank" rel="noopener noreferrer" onClick={handleInquiryClick} className="flex min-h-12 items-center justify-center rounded-xl border border-zinc-700 px-5 text-sm font-black text-white">카카오톡으로 먼저 물어보기</a>
             </div>
           </div>
         </div>
@@ -152,13 +154,12 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
       <nav className="border-y border-zinc-800 bg-[#0B0B0E] px-4 py-3 sm:sticky sm:top-16 sm:z-30 sm:bg-[#0B0B0E]/95 sm:backdrop-blur" aria-label="부트캠프 상세 바로가기">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 text-xs font-bold text-zinc-300 sm:flex sm:overflow-x-auto sm:text-sm sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
           {[
-            ['실제 후기', '#actual-reviews'], ['왜 리포지셔닝인가', '#why-repositioning'], ['3주 과정', '#bootcamp-schedule'], ['1:1 컨설팅', '#one-to-one'], ['수강료', '#pricing-plans'], ['FAQ', '#faq']
+            ['대표 사례', '#top-proof'], ['왜 리포지셔닝인가', '#why-repositioning'], ['3주 과정', '#bootcamp-schedule'], ['수강료', '#pricing-plans'], ['합격 소식', '#actual-reviews'], ['FAQ', '#faq']
           ].map(([label, href]) => <a key={href} href={href} className="flex min-h-10 items-center justify-center rounded-xl border border-zinc-700 px-2 py-2 text-center leading-4 transition hover:border-[#FFD600] hover:text-white sm:shrink-0 sm:rounded-full sm:px-4">{label}</a>)}
         </div>
       </nav>
 
-      <PublishedResultEvidenceGallery />
-      <BootcampReviewsShowcase reviews={reviewSource} />
+      <BootcampTopProof />
       <section className="border-b border-zinc-800 bg-[#0B0B0E] px-4 py-14 text-center sm:py-20">
         <h2 className="text-3xl font-black leading-tight tracking-[-0.04em] text-white [word-break:keep-all] sm:text-5xl">대체 무엇을 바꿨길래,<br />이런 결과가 나오는 걸까요?</h2>
         <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-zinc-400">경험을 새로 만드는 것이 아니라, 이미 가진 경험을 기업에 전달하는 방식을 다시 설계하는 것.</p>
@@ -166,7 +167,13 @@ export const BootcampDetailFlow: React.FC<BootcampDetailFlowProps> = ({ onApplic
         <p className="mt-6 text-sm font-black tracking-[0.04em] text-white">지금부터 리포지셔닝의 전략을 소개합니다.</p>
       </section>
       <BootcampCoreSections />
-      <BootcampOfferSections isClosed={isClosed} remainingSlots={remainingSlots} onInquiry={handleInquiryClick} onOpenPlan={handleOpenPlan} />
+      <BootcampOfferSections
+        isClosed={isClosed}
+        remainingSlots={remainingSlots}
+        onInquiry={handleInquiryClick}
+        onOpenPlan={handleOpenPlan}
+        afterPricing={<><PublishedResultEvidenceGallery /><BootcampReviewsShowcase reviews={reviewSource} /></>}
+      />
 
       {isApplyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:p-4" onMouseDown={(event) => event.target === event.currentTarget && setIsApplyModalOpen(false)}>
