@@ -9,9 +9,13 @@ import {
   Settings,
   LogOut,
   ShieldAlert,
-  BookOpen
+  BookOpen,
+  UserX
 } from 'lucide-react';
 import { MemberTier } from '../types';
+import { supabase } from '../lib/supabase';
+
+const WITHDRAW_CONFIRM_TEXT = '탈퇴합니다';
 
 interface HeaderProps {
   currentTab: string;
@@ -39,6 +43,41 @@ export const Header: React.FC<HeaderProps> = ({
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [withdrawConfirmText, setWithdrawConfirmText] = useState('');
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [withdrawError, setWithdrawError] = useState('');
+
+  const closeWithdrawModal = () => {
+    if (isWithdrawing) return;
+    setIsWithdrawModalOpen(false);
+    setWithdrawConfirmText('');
+    setWithdrawError('');
+  };
+
+  const handleWithdraw = async () => {
+    if (withdrawConfirmText.trim() !== WITHDRAW_CONFIRM_TEXT || isWithdrawing) return;
+    setIsWithdrawing(true);
+    setWithdrawError('');
+    try {
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) throw error;
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      setIsWithdrawModalOpen(false);
+      setWithdrawConfirmText('');
+      onLogout?.();
+      window.alert('회원탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      setWithdrawError(
+        message.includes('관리자')
+          ? '관리자 계정은 탈퇴할 수 없습니다.'
+          : '탈퇴 처리 중 문제가 생겼습니다. 잠시 후 다시 시도하거나 고객센터로 문의해 주세요.'
+      );
+    } finally {
+      setIsWithdrawing(false);
+    }
+  };
 
   // Tooltip states for disabled features (리포지셔닝 클래스, 리포지셔닝 실전활용)
   const [showClassTooltip, setShowClassTooltip] = useState(false);
@@ -454,6 +493,18 @@ export const Header: React.FC<HeaderProps> = ({
                               <span>로그아웃</span>
                               <LogOut className="w-4 h-4" />
                             </button>
+                            {!isAdmin && (
+                              <button
+                                onClick={() => {
+                                  setIsWithdrawModalOpen(true);
+                                  setIsProfileMenuOpen(false);
+                                }}
+                                className="w-full text-left px-4 py-2 text-xs text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/60 transition flex items-center justify-between cursor-pointer"
+                              >
+                                <span>회원탈퇴</span>
+                                <UserX className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         )}
                       </>
@@ -466,6 +517,77 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </header>
+
+      {/* 회원탈퇴 모달 */}
+      {isWithdrawModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="withdraw-title"
+          onClick={closeWithdrawModal}
+        >
+          <div
+            className="bg-[#121216] border border-zinc-800 rounded-3xl p-6 max-w-md w-full space-y-4 animate-fade-in text-zinc-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div id="withdraw-title" className="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                <UserX className="w-4 h-4" />
+                <span>회원탈퇴</span>
+              </div>
+              <button
+                onClick={closeWithdrawModal}
+                className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                aria-label="닫기"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs leading-relaxed">
+              <p className="text-sm font-bold text-zinc-100">탈퇴하면 계정을 되돌릴 수 없습니다.</p>
+              <ul className="p-3 bg-zinc-900 rounded-xl space-y-1.5 text-zinc-400 list-disc pl-7">
+                <li>회원 정보, 멤버십·수강 권한, 자료 다운로드 기록이 모두 삭제됩니다.</li>
+                <li>남은 멤버십 기간과 받은 자료는 더 이상 이용할 수 없습니다.</li>
+                <li>결제·환불 기록은 전자상거래법에 따라 5년간 별도 보관 후 파기됩니다.</li>
+                <li>환불이 필요하시면 탈퇴 전에 먼저 문의해 주세요.</li>
+              </ul>
+              <label className="block space-y-1.5">
+                <span className="text-zinc-300">
+                  계속하려면 <strong className="text-white">{WITHDRAW_CONFIRM_TEXT}</strong>를 입력해 주세요.
+                </span>
+                <input
+                  type="text"
+                  value={withdrawConfirmText}
+                  onChange={(e) => setWithdrawConfirmText(e.target.value)}
+                  placeholder={WITHDRAW_CONFIRM_TEXT}
+                  disabled={isWithdrawing}
+                  className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-400"
+                />
+              </label>
+              {withdrawError && <p className="text-rose-400" role="alert">{withdrawError}</p>}
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                onClick={closeWithdrawModal}
+                disabled={isWithdrawing}
+                className="flex-1 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-bold text-zinc-200 transition cursor-pointer disabled:opacity-50"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleWithdraw}
+                disabled={withdrawConfirmText.trim() !== WITHDRAW_CONFIRM_TEXT || isWithdrawing}
+                className="flex-1 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-sm font-bold text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {isWithdrawing ? '처리 중…' : '회원탈퇴'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 친구 추천 모달 */}
       {isInviteModalOpen && (
